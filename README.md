@@ -62,7 +62,7 @@ All data lives in one JSON file. [`examples/finance.example.json`](examples/fina
   "balanceHistory": [],    // snapshots: asOfDate, balances[], the rates and base currency at that time, complete | partial
   "cards": [],             // no card numbers: name, currency, paymentAccountId, closingDay?, paymentDay, paymentMonthOffset
   "cardBills": [],         // one per card and billingMonth (the closing month); amountMinor may be null (unknown)
-  "recurringPayments": [], // weekly | monthly | yearly; route account | card; optional inclusive endDate
+  "recurringPayments": [], // weekly | monthly | yearly; route account | card; optional inclusive endDate; income may set confirmedIncome: true
   "scheduledEvents": [],   // one-off income/expense/transfer, and per-occurrence overrides of recurring rules
   "debts": [],             // P1, optional
   "goals": []              // P1, optional
@@ -111,7 +111,7 @@ All data lives in one JSON file. [`examples/finance.example.json`](examples/fina
   - An unpaid item dated on or before the record is deducted and flagged for reconciliation.
   - An overdue unpaid item is critical.
   - Recurring items dated before the record are assumed to be included in it. On the record date itself, expenses are deducted (flagged for reconciliation) and income is ignored.
-- **Conservative mode** (the default) counts confirmed income only. Recurring income such as salary counts as estimated. To count one payday, add it as a confirmed event.
+- **Conservative mode** (the default) counts confirmed income only. By default, recurring income counts as estimated. For a fixed salary, turn on **確定した収入として扱う** (treat as confirmed income) on the recurring income; every payday then counts as confirmed. To count a single payday instead, edit that occurrence.
 - **Forecast:** each account starts from its latest balance record and uses the same flow rules as the funding alerts. Transfers between your own accounts do not change the total, apart from explicit fees. FX and rounding differences are shown separately. The total uses the current exchange rates, fixed for the whole period. Accounts without a balance or a rate are left out of the total, and the page says which ones.
 - **Debts:** only payments dated after the debt's balance date count. Each payment is split into interest and principal. Interest uses the amount entered on the event, or is estimated from the annual rate and labeled as an estimate. Principal reduces the debt and interest is an expense. The cash outflow is counted once, by the payment itself. A debt event on the same date as its linked recurring payment replaces that occurrence.
 - **Dates** use the device's local calendar. The app re-checks the date every minute and whenever the window regains focus, and recalculates when the day changes.

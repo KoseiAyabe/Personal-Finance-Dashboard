@@ -129,6 +129,19 @@ describe('computeForecast — consolidated cash', () => {
     expect(planned.month.estimatedCount).toBe(1)
   })
 
+  it('recurring income marked as confirmed counts in the conservative scenario too', () => {
+    const data = baseData({
+      accounts: [account({ id: 'a' })],
+      balanceHistory: [snapshot('s', '2026-03-09', { a: 10000 })],
+      recurringPayments: [rule({ id: 'salary', direction: 'income', accountId: 'a', amountMinor: 200000, startDate: '2026-01-25', confirmedIncome: true })],
+    })
+    const { month, forecast } = firstMonth(data)
+    expect(month.inflowMinor).toBe(200000)
+    expect(month.closingMinor).toBe(210000)
+    expect(month.estimatedCount).toBe(0)
+    expect(forecast.excludedInflowCount).toBe(0)
+  })
+
   it('unknown amounts are counted as unknown, never as zero-value certainty', () => {
     const data = baseData({
       accounts: [account({ id: 'a' })],

@@ -2,7 +2,7 @@ import { ChevronDown, ChevronUp, Info } from 'lucide-react'
 import { useState } from 'react'
 import type { AccountFunding } from '../../domain/funding'
 import { useFormat } from '../../hooks/useFormat'
-import { FLOW_FLAG_LABELS, REASON_LABELS, SEVERITY_DESCRIPTIONS } from '../../i18n/ja'
+import { FLOW_FLAG_LABELS, REASON_LABELS, RECURRING_INCOME_HINT, SEVERITY_DESCRIPTIONS } from '../../i18n/ja'
 import { SeverityBadge, Tag } from '../ui/Status'
 import { fundingHeadline } from './paymentHelpers'
 
@@ -55,6 +55,7 @@ function FundingTimeline({ result }: { result: AccountFunding }) {
       {result.excludedInflows.length > 0 ? (
         <p className="chart-note">
           <Info size={13} aria-hidden /> 未確定の入金 {result.excludedInflows.length} 件は、保守的な計算では含めていません。
+          {result.excludedInflows.some((flow) => flow.item.source === 'recurring') ? RECURRING_INCOME_HINT : ''}
         </p>
       ) : null}
     </div>

@@ -70,6 +70,7 @@ export function RecurringPanel({ open }: { open: (target: PaymentModalTarget) =>
                         <span className="cell-main">{rule.name}</span>
                         <span className="cell-sub">
                           {rule.direction === 'income' ? <Tag tone="good">収入</Tag> : null}
+                          {rule.direction === 'income' && rule.confirmedIncome ? <Tag tone="info">確定扱い</Tag> : null}
                           {rule.category !== 'other' ? rule.category : ''}
                           {!rule.active ? <Tag>停止中</Tag> : null}
                         </span>

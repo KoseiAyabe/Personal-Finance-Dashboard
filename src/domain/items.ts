@@ -119,8 +119,9 @@ function recurringItem(rule: RecurringPayment, date: ISODate): PaymentItem {
     accountId: rule.route === 'account' ? rule.accountId : undefined,
     cardId: rule.route === 'card' ? rule.cardId : undefined,
     status: 'scheduled',
-    // A fixed recurring expense has a known amount; recurring income is only expected.
-    certainty: rule.direction === 'income' ? 'estimated' : 'confirmed',
+    // A fixed recurring expense has a known amount. Recurring income is only expected unless the
+    // user marked it as confirmed income (e.g. a salary).
+    certainty: rule.direction === 'income' && rule.confirmedIncome !== true ? 'estimated' : 'confirmed',
     isCardCharge: rule.route === 'card',
     ruleId: rule.id,
     occurrenceKey: key,

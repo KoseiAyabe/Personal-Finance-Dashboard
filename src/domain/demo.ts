@@ -323,6 +323,7 @@ export function createDemoData(today: ISODate): FinanceData {
         accountId: 'demo-main',
         category: '収入',
         active: true,
+        confirmedIncome: true,
       },
     ],
     scheduledEvents: [

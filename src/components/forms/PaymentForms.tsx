@@ -326,6 +326,7 @@ export function RecurringFormModal({ rule, onClose }: { rule?: RecurringPayment;
   const [endDate, setEndDate] = useState(rule?.endDate ?? '')
   const [category, setCategory] = useState(rule?.category === 'other' ? '' : (rule?.category ?? ''))
   const [active, setActive] = useState(rule?.active ?? true)
+  const [confirmedIncome, setConfirmedIncome] = useState(rule?.confirmedIncome === true)
   const [note, setNote] = useState(rule?.note ?? '')
   const [errors, setErrors] = useState<Errors>({})
   const categories = [...new Set(data.recurringPayments.map((r) => r.category).filter((c) => c && c !== 'other'))]
@@ -363,6 +364,7 @@ export function RecurringFormModal({ rule, onClose }: { rule?: RecurringPayment;
         cardId: effectiveRoute === 'card' ? cardId : undefined,
         category: category.trim() || 'other',
         active,
+        confirmedIncome: direction === 'income' && confirmedIncome ? true : undefined,
         note: trimOrUndefined(note),
       }),
     )
@@ -467,6 +469,16 @@ export function RecurringFormModal({ rule, onClose }: { rule?: RecurringPayment;
             </>
           )}
         </Field>
+        {direction === 'income' ? (
+          <div className="span-2">
+            <Checkbox
+              checked={confirmedIncome}
+              onChange={setConfirmedIncome}
+              label="確定した収入として扱う"
+              description="給与など、金額と入金日が決まっている収入に使います。オンにすると、確定した入金だけを数える保守的な計算 (資金アラート・資金計画) にも含めます。金額や日付が変わる月は、その回だけ編集してください。"
+            />
+          </div>
+        ) : null}
         <div className="span-2">
           <Checkbox checked={active} onChange={setActive} label="有効" description="オフにすると予定が生成されなくなります (過去の記録は残ります)。" />
         </div>

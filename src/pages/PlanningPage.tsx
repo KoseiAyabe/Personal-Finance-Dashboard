@@ -18,7 +18,7 @@ import type { Debt, Goal } from '../domain/schema'
 import { useFormat } from '../hooks/useFormat'
 import type { Route } from '../hooks/useHashRoute'
 import { useToday } from '../hooks/useToday'
-import { EMERGENCY_STATUS } from '../i18n/ja'
+import { EMERGENCY_STATUS, RECURRING_INCOME_HINT } from '../i18n/ja'
 import { useFinanceData } from '../state/financeContext'
 
 const MONTH_OPTIONS = Array.from({ length: MAX_FORECAST_MONTHS }, (_, i) => i + 1)
@@ -81,6 +81,7 @@ export function PlanningPage({ navigate }: { navigate: (route: Route) => void })
   const emergencyStatus = EMERGENCY_STATUS[emergency.status]
   const unknownTotal = forecast.months.reduce((sum, m) => sum + m.unknownCount, 0)
   const shortAccounts = forecast.accounts.filter((a) => a.shortageDate !== null).length
+  const excludesRecurringIncome = forecast.accounts.some((a) => a.consolidated && a.excludedInflows.some((flow) => flow.item.source === 'recurring'))
   const scenarioLabel = FUNDING_MODE_OPTIONS.find((o) => o.value === scenario)?.label ?? ''
 
   return (
@@ -167,6 +168,7 @@ export function PlanningPage({ navigate }: { navigate: (route: Route) => void })
             <li>
               <Info size={13} aria-hidden />
               確定していない入金 {forecast.excludedInflowCount} 件 (計 {f.money(forecast.excludedInflowMinor, base)}) は含めていません。「入金予定を含む」で確認できます。
+              {excludesRecurringIncome ? RECURRING_INCOME_HINT : null}
             </li>
           ) : null}
           {unknownTotal > 0 ? (

@@ -157,6 +157,16 @@ describe('funding alerts', () => {
     expect(forecast.severity).toBe('funded')
   })
 
+  it('recurring income counts in conservative mode only when marked as confirmed income', () => {
+    const salary = rule({ id: 'salary', direction: 'income', accountId: 'a', amountMinor: 50000, startDate: '2026-01-11' })
+    const rent = event({ id: 'rent', accountId: 'a', dueDate: '2026-03-12', amountMinor: 30000 })
+    const expected = baseData({ accounts: [bank], balanceHistory: [snapshot('s', '2026-03-09', { a: 10000 })], recurringPayments: [salary], scheduledEvents: [rent] })
+    expect(fundingFor(expected).fundingNeededMinor).toBe(20000)
+    const confirmed = { ...expected, recurringPayments: [{ ...salary, confirmedIncome: true }] }
+    expect(fundingFor(confirmed).fundingNeededMinor).toBe(0)
+    expect(fundingFor(confirmed).excludedInflows).toHaveLength(0)
+  })
+
   it('a missing balance observation needs review', () => {
     const data = baseData({
       accounts: [bank],

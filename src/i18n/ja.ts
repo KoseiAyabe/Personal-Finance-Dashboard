@@ -140,3 +140,6 @@ export const EMERGENCY_STATUS: Record<EmergencyFundStatus, { label: string; tone
   projectedBelow: { label: '下回る見込み', tone: 'warning' },
   below: { label: '目安を下回っています', tone: 'critical' },
 }
+
+/** Shown where expected recurring income was left out of a conservative calculation. */
+export const RECURRING_INCOME_HINT = '給与などの定期収入は、定期支払いの設定で「確定した収入として扱う」をオンにすると含めます。'

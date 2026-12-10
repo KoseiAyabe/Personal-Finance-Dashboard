@@ -125,6 +125,11 @@ export const recurringPaymentSchema = z
     cardId: id.optional(),
     category: z.string().trim().max(40).default('other'),
     active: z.boolean().default(true),
+    /**
+     * Income only: each occurrence counts as confirmed (e.g. a salary with a fixed amount and
+     * date), so the conservative view includes it. Omitted = expected income only.
+     */
+    confirmedIncome: z.boolean().optional(),
     note,
   })
   .superRefine((rule, ctx) => {

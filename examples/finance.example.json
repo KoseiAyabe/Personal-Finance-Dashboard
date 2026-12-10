@@ -629,7 +629,8 @@
       "route": "account",
       "accountId": "demo-main",
       "category": "収入",
-      "active": true
+      "active": true,
+      "confirmedIncome": true
     }
   ],
   "scheduledEvents": [
@@ -696,7 +697,7 @@
       "id": "demo-debt-laptop",
       "name": "ノートPC 分割払い残高",
       "currency": "JPY",
-      "outstandingPrincipalMinor": 205800,
+      "outstandingPrincipalMinor": 196000,
       "asOfDate": "2026-01-01",
       "linkedPaymentRuleId": "demo-rule-laptop",
       "targetPayoffDate": "2027-09-01"
