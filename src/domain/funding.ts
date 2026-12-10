@@ -76,9 +76,11 @@ export interface FundingOptions {
 
 export const SEVERITY_RANK: Record<Severity, number> = { critical: 0, warning: 1, planned: 2, review: 3, funded: 4 }
 
-type Role = 'out' | 'in'
+export type FlowRole = 'out' | 'in'
+type Role = FlowRole
 
-function roleFor(item: PaymentItem, accountId: string): Role | null {
+/** Whether an item debits ('out') or credits ('in') the account, or does not touch it. */
+export function flowRole(item: PaymentItem, accountId: string): Role | null {
   if (item.isCardCharge) return null
   if (item.direction === 'expense' && item.accountId === accountId) return 'out'
   if (item.direction === 'income' && item.accountId === accountId) return 'in'
@@ -106,15 +108,21 @@ function signedAmount(item: PaymentItem, role: Role, account: Account): { delta:
   return { delta: item.amountMinor, mismatch: false }
 }
 
-function isCountedInflow(item: PaymentItem, mode: FundingMode): boolean {
+export function isCountedInflow(item: PaymentItem, mode: FundingMode): boolean {
   return mode === 'forecast' || item.certainty === 'confirmed'
 }
 
+export interface FlowCollectionOptions {
+  today: ISODate
+  /** Last date (inclusive) of the projection. */
+  horizon: ISODate
+  /** Inflows for which this returns false are returned separately as excludedInflows. */
+  countInflow: (item: PaymentItem) => boolean
+}
+
 /**
- * Cumulative funding projection for ONE account in its native currency.
- *
- * Start from the latest balance observation, then apply outstanding obligations chronologically,
- * combining same-day flows. Rules:
+ * Cash flows of ONE account, in its native currency, from its latest balance observation through
+ * the horizon. Shared by funding alerts and the monthly forecast. Rules:
  * - Paid items on/before the observation date are assumed reflected and not deducted again.
  * - Paid items after the observation are deducted once until a new balance is recorded.
  * - Unpaid explicit items due on/before the observation date need reconciliation: they are
@@ -123,20 +131,17 @@ function isCountedInflow(item: PaymentItem, mode: FundingMode): boolean {
  *   exactly on the observation date are counted conservatively and flagged as ambiguous.
  * - Card charges are not bank debits; the bank only sees the card bill (explicit or estimated).
  */
-export function computeAccountFunding(
-  data: FinanceData,
+export function collectAccountFlows(
   account: Account,
   observation: Observation | null,
   generated: PaymentItem[],
   explicit: PaymentItem[],
-  options: FundingOptions,
-): AccountFunding {
-  const { today, mode } = options
-  const horizon = addDays(today, options.horizonDays)
+  options: FlowCollectionOptions,
+): { flows: FundingFlow[]; excludedInflows: FundingFlow[] } {
+  const { today, horizon, countInflow } = options
   const startDate = observation?.date ?? today
   const flows: FundingFlow[] = []
   const excludedInflows: FundingFlow[] = []
-  const reasons = new Set<ReviewReason>()
 
   const push = (item: PaymentItem, role: Role, date: ISODate, flags: FlowFlag[]) => {
     const { delta, mismatch } = signedAmount(item, role, account)
@@ -144,12 +149,12 @@ export function computeAccountFunding(
     else if (delta === null) flags.push('unknownAmount')
     if (role === 'out' && item.certainty === 'estimated') flags.push('estimated')
     const flow: FundingFlow = { item, deltaMinor: delta, date, flags }
-    if (role === 'in' && !isCountedInflow(item, mode)) excludedInflows.push(flow)
+    if (role === 'in' && !countInflow(item)) excludedInflows.push(flow)
     else flows.push(flow)
   }
 
   for (const item of explicit) {
-    const role = roleFor(item, account.id)
+    const role = flowRole(item, account.id)
     if (!role || item.status === 'cancelled') continue
     if (item.status === 'paid') {
       const effective = item.paidDate ?? item.date
@@ -170,12 +175,34 @@ export function computeAccountFunding(
   }
 
   for (const item of generated) {
-    const role = roleFor(item, account.id)
+    const role = flowRole(item, account.id)
     if (!role || item.date < startDate || item.date > horizon) continue
     const sameDay = observation !== null && item.date === observation.date
     if (role === 'in' && sameDay) continue
     push(item, role, item.date, sameDay ? ['sameDay'] : [])
   }
+
+  return { flows, excludedInflows }
+}
+
+/** Cumulative funding projection for ONE account in its native currency (see collectAccountFlows). */
+export function computeAccountFunding(
+  data: FinanceData,
+  account: Account,
+  observation: Observation | null,
+  generated: PaymentItem[],
+  explicit: PaymentItem[],
+  options: FundingOptions,
+): AccountFunding {
+  const { today, mode } = options
+  const horizon = addDays(today, options.horizonDays)
+  const startDate = observation?.date ?? today
+  const { flows, excludedInflows } = collectAccountFlows(account, observation, generated, explicit, {
+    today,
+    horizon,
+    countInflow: (item) => isCountedInflow(item, mode),
+  })
+  const reasons = new Set<ReviewReason>()
 
   // Cards without a closing day: charges cannot be mapped to a bill, so ask for the bill instead.
   const unmapped = unmappedCardCharges(data, today, horizon)
@@ -205,7 +232,7 @@ export function computeAccountFunding(
     return { date, flows: dayFlows, netMinor, balanceMinor: balance, hasUnknown: dayFlows.some((f) => f.deltaMinor === null) }
   })
 
-  const outflows = flows.filter((flow) => roleFor(flow.item, account.id) === 'out')
+  const outflows = flows.filter((flow) => flowRole(flow.item, account.id) === 'out')
   const allFlags = new Set(flows.flatMap((flow) => flow.flags))
   if (allFlags.has('overdue')) reasons.add('overdue')
   if (allFlags.has('reconcile') || allFlags.has('sameDay')) reasons.add('needsReconciliation')

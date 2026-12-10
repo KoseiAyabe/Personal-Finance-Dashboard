@@ -129,10 +129,19 @@ function recurringItem(rule: RecurringPayment, date: ISODate): PaymentItem {
   }
 }
 
-/** Occurrence keys replaced by an explicit event (edited, moved or cancelled occurrences). */
+/**
+ * Occurrence keys replaced by an explicit event (edited, moved or cancelled occurrences).
+ * A debt repayment entered as a separate event on the same date as an occurrence of the debt's
+ * linked recurring rule also replaces that occurrence, so one payment is never counted twice.
+ */
 export function overriddenOccurrenceKeys(data: FinanceData): Set<string> {
   const keys = new Set<string>()
-  for (const event of data.scheduledEvents) if (event.occurrenceKey) keys.add(event.occurrenceKey)
+  const linkedRule = new Map(data.debts.flatMap((debt) => (debt.linkedPaymentRuleId ? [[debt.id, debt.linkedPaymentRuleId] as const] : [])))
+  for (const event of data.scheduledEvents) {
+    if (event.occurrenceKey) keys.add(event.occurrenceKey)
+    const ruleId = event.debtId ? linkedRule.get(event.debtId) : undefined
+    if (ruleId && !event.occurrenceKey && event.status !== 'cancelled') keys.add(occurrenceKey(ruleId, event.dueDate))
+  }
   return keys
 }
 
