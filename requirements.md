@@ -16,7 +16,7 @@ The primary workflow is periodic balance reconciliation and upcoming payment man
 | Priority | Features |
 | --- | --- |
 | P0 — MVP | Local JSON open/save, account CRUD, multi-currency balances, balance snapshots, dashboard charts, cards and bills, recurring payments, payment calendar/list, account-level funding alerts |
-| P1 — next iteration | Monthly cash-flow forecasts, income schedules, debt tracking, savings goals, CSV snapshot import, JSON backup/export improvements, ICS export |
+| P1 — next iteration | Monthly cash-flow forecasts, income schedules, debt tracking, savings goals, JSON backup/export improvements |
 | P2 — optional | Scenario comparison, localization UI, automatic FX retrieval (opt-in), desktop packaging, OS-level reminders |
 
 Do not build authentication, cloud synchronization, a database, bank integrations, transaction scraping, payment execution, or a mandatory daily expense ledger. Do not require external services at runtime. Complete P0 before P1; avoid expanding scope merely to polish the MVP.
@@ -44,7 +44,6 @@ src/
   main.tsx
 examples/
   finance.example.json
-  snapshots.example.csv
 tests/
 requirements.md
 README.md
@@ -61,7 +60,7 @@ README.md
 - Track dirty state; display file name, last successful save time and save status. Explicit Save / Save As actions and Cmd/Ctrl+S. Warn on navigation/close with unsaved changes where supported.
 - File writes must await completion of `createWritable`, `write`, and `close`; never report success prematurely. On failure keep dirty state and allow retry/export. If permission is lost, request permission through a user gesture or offer Save As.
 - Do not require IndexedDB or localStorage for financial data. File handles need not persist across reloads in MVP. Optional browser preferences may contain non-sensitive UI settings only.
-- Export a dated JSON backup on demand; recommend backups before migration/import. Document that files are plain text and not encrypted by the app.
+- Export a dated JSON backup on demand; recommend backups before migration or bulk edits. Document that files are plain text and not encrypted by the app.
 - Do not store real data under `public/` or bundle it into production assets. Never log financial payloads to the console. No account numbers, card numbers, CVV, credentials or tokens are required.
 
 ### 4.2 Public repository
@@ -188,11 +187,9 @@ Compute per funding account, in its native currency. For each account, start fro
 - Track savings goals, progress, emergency cash threshold and planned vs actual balances. If actual cash-flow data is incomplete, report net cash change rather than claiming exact monthly savings or spending.
 - Support confirmed-only vs planned scenarios; exclude unknown/unconfirmed windfalls by default. Use editable fixed FX assumptions for forecast; label rate date and distinguish FX valuation changes from cash flow.
 
-### 6.6 Settings / import / export
+### 6.6 Settings / backup
 
 P0: base currency (initial setup; later changes must preserve historical semantics), locale, FX rates with date, alert thresholds, file actions and backup export. Support common ISO currencies at minimum JPY, USD, CAD, NZD, AUD, EUR, GBP. Base currency rate is always 1. Missing/invalid rates block affected totals.
-
-P1: CSV snapshot import with preview and explicit mapping (date, account, currency, amount, optional rates). Ignore no rows silently; report errors, detect duplicates, and require confirmation before commit. Do not import duplicated currency-conversion columns as separate accounts. CSV export optional; sanitize spreadsheet formula injection for user-entered text. ICS export for scheduled payments with stable UID, all-day dates and optional VALARM; calendar client support varies and re-import may duplicate events. Do not imply calendar sync or guaranteed notifications.
 
 ## 7. UX and accessibility
 
@@ -243,7 +240,7 @@ Implement cards, bills, recurring payments, calendar/list and cumulative account
 
 ### Phase D — P1 (only after MVP passes)
 
-Implement income/expense/transfer planning, cash-flow forecast, debts and goals, then CSV/ICS and backup improvements as time permits.
+Implement income/expense/transfer planning, cash-flow forecast, debts and goals, then backup improvements as time permits.
 
 P0 is complete when:
 
