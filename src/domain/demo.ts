@@ -389,7 +389,7 @@ export function createDemoData(today: ISODate): FinanceData {
         id: 'demo-debt-laptop',
         name: 'ノートPC 分割払い残高',
         currency: 'JPY',
-        outstandingPrincipalMinor: 205800,
+        outstandingPrincipalMinor: 196000,
         asOfDate: firstDayOfMonth(thisMonth),
         linkedPaymentRuleId: 'demo-rule-laptop',
         targetPayoffDate: clampedDate(month(20), 1),

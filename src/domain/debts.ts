@@ -45,8 +45,14 @@ export interface DebtProjection {
   payoffDate: ISODate | null
   /** Payments are scheduled (linked rule or debt events after asOfDate). */
   hasSchedule: boolean
+  /** The linked rule repeats with no end date, so the schedule only stops at the search limit. */
+  openEnded: boolean
+  /** Principal still owed after every scheduled payment (within the payoff search). */
+  remainingAfterScheduleMinor: number
   unknownAmounts: boolean
   interestEstimated: boolean
+  /** Linked payments in another currency were left out (their amounts cannot reduce this debt). */
+  currencyMismatch: boolean
 }
 
 function linkedRule(data: FinanceData, debt: Debt): RecurringPayment | undefined {
@@ -67,13 +73,16 @@ interface RawPayment {
  * already reflects earlier payments) through `to`, in date order:
  * - occurrences of the linked recurring rule (overridden/cancelled occurrences excluded), and
  * - non-cancelled events that reference the debt or override an occurrence of the linked rule.
+ * Payments in another currency than the debt are left out and reported.
  * Each payment is counted once.
  */
-function rawPayments(data: FinanceData, debt: Debt, to: ISODate): RawPayment[] {
+function rawPayments(data: FinanceData, debt: Debt, to: ISODate): { payments: RawPayment[]; currencyMismatch: boolean } {
   const rule = linkedRule(data, debt)
   const from = addDays(debt.asOfDate, 1)
   const payments: RawPayment[] = []
-  if (rule?.active) {
+  let currencyMismatch = false
+  if (rule?.active && rule.currency !== debt.currency) currencyMismatch = true
+  else if (rule?.active) {
     const overridden = overriddenOccurrenceKeys(data)
     for (const date of occurrencesBetween(rule, from, to)) {
       const key = occurrenceKey(rule.id, date)
@@ -85,9 +94,13 @@ function rawPayments(data: FinanceData, debt: Debt, to: ISODate): RawPayment[] {
     if (event.debtId !== debt.id && !(rule && event.sourceRuleId === rule.id)) continue
     const date = event.status === 'paid' ? (event.paidDate ?? event.dueDate) : event.dueDate
     if (date < from || date > to) continue
+    if (event.currency !== debt.currency) {
+      currencyMismatch = true
+      continue
+    }
     payments.push({ key: `event:${event.id}`, date, name: event.name, source: 'event', amountMinor: event.amountMinor, interestMinor: event.interestMinor })
   }
-  return payments.toSorted((a, b) => a.date.localeCompare(b.date) || a.key.localeCompare(b.key))
+  return { payments: payments.toSorted((a, b) => a.date.localeCompare(b.date) || a.key.localeCompare(b.key)), currencyMismatch }
 }
 
 /** Split payments into interest and principal, reducing the outstanding principal in date order. */
@@ -125,7 +138,8 @@ export function projectDebt(data: FinanceData, debt: Debt, options: { today: ISO
   const lastMonth = options.months.at(-1)
   const horizon = lastMonth ? lastDayOfMonth(lastMonth) : options.today
   const searchEnd = addMonths(debt.asOfDate, PAYOFF_SEARCH_YEARS * 12)
-  const all = amortize(debt, rule, rawPayments(data, debt, searchEnd > horizon ? searchEnd : horizon))
+  const raw = rawPayments(data, debt, searchEnd > horizon ? searchEnd : horizon)
+  const all = amortize(debt, rule, raw.payments)
 
   let outstanding = debt.outstandingPrincipalMinor
   let payoffDate: ISODate | null = outstanding === 0 ? debt.asOfDate : null
@@ -166,8 +180,11 @@ export function projectDebt(data: FinanceData, debt: Debt, options: { today: ISO
     months,
     payoffDate,
     hasSchedule: all.length > 0,
+    openEnded: rule !== undefined && rule.active && rule.endDate === undefined && !raw.currencyMismatch,
+    remainingAfterScheduleMinor: outstanding,
     unknownAmounts: all.some((p) => p.amountMinor === null),
     interestEstimated: all.some((p) => p.interestEstimated),
+    currencyMismatch: raw.currencyMismatch,
   }
 }
 

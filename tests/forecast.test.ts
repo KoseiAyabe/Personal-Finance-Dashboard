@@ -209,6 +209,21 @@ describe('projectDebt', () => {
     expect(projection.payoffDate).toBe('2026-05-27')
     expect(projection.payments.at(-1)?.overpaid).toBe(true)
   })
+
+  it('reports what is left when a schedule with an end date stops before payoff', () => {
+    const data = baseData({
+      accounts: [account({ id: 'a' })],
+      recurringPayments: [rule({ id: 'plan', accountId: 'a', amountMinor: 10000, startDate: '2026-01-27', endDate: '2026-04-27' })],
+      debts: [debt({ id: 'd', outstandingPrincipalMinor: 50000, asOfDate: '2026-02-27', linkedPaymentRuleId: 'plan' })],
+    })
+    const projection = projectDebt(data, data.debts[0]!, { today: TODAY, months: ['2026-03'] })
+    expect(projection.payoffDate).toBeNull()
+    expect(projection.openEnded).toBe(false)
+    expect(projection.remainingAfterScheduleMinor).toBe(30000)
+
+    const openEnded = baseData({ ...data, recurringPayments: [rule({ id: 'plan', accountId: 'a', amountMinor: 10000, startDate: '2026-01-27' })] })
+    expect(projectDebt(openEnded, openEnded.debts[0]!, { today: TODAY, months: ['2026-03'] }).openEnded).toBe(true)
+  })
 })
 
 describe('goals and emergency fund', () => {
@@ -237,6 +252,12 @@ describe('goals and emergency fund', () => {
     const progress = goalProgress(data, goal({ id: 'g' }), TODAY)
     expect(progress.status).toBe('unlinked')
     expect(progress.currentMinor).toBeNull()
+  })
+
+  it('a goal without a target date has no deadline status and no monthly saving amount', () => {
+    const progress = goalProgress(data, goal({ id: 'g', linkedAccountIds: ['a'], targetDate: undefined }), TODAY)
+    expect(progress.status).toBe('noDeadline')
+    expect(progress.requiredPerMonthMinor).toBeNull()
   })
 
   it('flags when projected cash falls below the emergency-fund threshold', () => {

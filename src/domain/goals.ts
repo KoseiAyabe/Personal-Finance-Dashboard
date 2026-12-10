@@ -4,7 +4,7 @@ import { convertMinorExact, roundHalfAwayFromZero } from './money'
 import { latestObservations } from './observations'
 import type { Account, FinanceData, Goal } from './schema'
 
-export type GoalStatus = 'achieved' | 'onTrack' | 'behind' | 'noProjection' | 'unlinked' | 'incomplete'
+export type GoalStatus = 'achieved' | 'onTrack' | 'behind' | 'noDeadline' | 'noProjection' | 'unlinked' | 'incomplete'
 
 export interface GoalProgress {
   goal: Goal
@@ -73,6 +73,7 @@ export function goalProgress(data: FinanceData, goal: Goal, today: ISODate, fore
   if (accounts.length === 0) status = 'unlinked'
   else if (currentMinor === null) status = 'incomplete'
   else if (currentMinor >= goal.targetMinor) status = 'achieved'
+  else if (!targetMonth) status = 'noDeadline'
   else if (projectedMinor === null) status = 'noProjection'
   else status = projectedMinor >= goal.targetMinor ? 'onTrack' : 'behind'
 
