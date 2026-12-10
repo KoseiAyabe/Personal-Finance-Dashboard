@@ -47,7 +47,7 @@ export function PlanningPage({ navigate }: { navigate: (route: Route) => void })
       description="残高の記録と、登録済みの支払い・収入・振替の予定から、今後の手元資金を月ごとに見積もります。"
       actions={
         <Button icon={CalendarPlus} onClick={() => payments.open({ kind: 'event', direction: 'income' })}>
-          収入・支出の予定を追加
+          単発の予定を追加
         </Button>
       }
     />
@@ -185,7 +185,7 @@ export function PlanningPage({ navigate }: { navigate: (route: Route) => void })
           ))}
           <li>
             <Info size={13} aria-hidden />
-            食費などの日々の支出は、定期支払い (例: 生活費 毎月) として登録した分だけが予測に含まれます。
+            食費などの日々の支出は、定期支出 (例: 生活費 毎月) として登録した分だけが予測に含まれます。
           </li>
         </ul>
       </Panel>

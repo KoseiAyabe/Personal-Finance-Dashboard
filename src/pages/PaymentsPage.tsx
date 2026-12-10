@@ -24,7 +24,7 @@ const TABS = [
   { value: 'calendar', label: 'カレンダー' },
   { value: 'list', label: '一覧' },
   { value: 'cards', label: 'カード・請求' },
-  { value: 'recurring', label: '定期支払い' },
+  { value: 'recurring', label: '定期の予定' },
   { value: 'events', label: '単発の予定' },
 ] as const
 
@@ -55,17 +55,17 @@ export function PaymentsPage() {
     <>
       <PageHeader
         title="支払い"
-        description="カードの請求、定期支払い、単発の予定をまとめて管理し、引き落とし口座ごとの資金をチェックします。"
+        description="カードの請求、定期の予定、単発の予定をまとめて管理し、引き落とし口座ごとの資金をチェックします。"
         actions={
           <>
             <Button icon={Receipt} onClick={() => payments.open({ kind: 'bill' })} disabled={data.cards.length === 0}>
               請求を追加
             </Button>
             <Button icon={Plus} onClick={() => payments.open({ kind: 'rule' })} disabled={data.accounts.length === 0}>
-              定期支払い
+              定期の予定を追加
             </Button>
             <Button variant="primary" icon={CalendarPlus} onClick={() => payments.open({ kind: 'event' })} disabled={data.accounts.length === 0}>
-              予定を追加
+              単発の予定を追加
             </Button>
           </>
         }
@@ -86,7 +86,7 @@ export function PaymentsPage() {
         ) : null}
         {shown.length === 0 ? (
           <EmptyState icon={CheckCircle2} title="期間内の引き落とし予定はありません">
-            カードの請求や定期支払いを登録すると、口座ごとの資金状況が表示されます。
+            カードの請求や定期の予定を登録すると、口座ごとの資金状況が表示されます。
           </EmptyState>
         ) : (
           <div className="funding-grid">

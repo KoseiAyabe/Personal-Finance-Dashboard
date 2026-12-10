@@ -102,7 +102,7 @@ export function CardFormModal({ card, onClose }: { card?: Card; onClose: () => v
             </Select>
           )}
         </Field>
-        <Field label="締め日" hint="未設定の場合、定期支払いから請求額を推定せず、請求の登録をお願いします。">
+        <Field label="締め日" hint="未設定の場合、定期支出から請求額を推定せず、請求の登録をお願いします。">
           {(props) => (
             <Select {...props} value={closingDay} onChange={(e) => setClosingDay(e.target.value)}>
               <option value="">未設定</option>
@@ -372,7 +372,7 @@ export function RecurringFormModal({ rule, onClose }: { rule?: RecurringPayment;
   }
 
   return (
-    <Modal open title={rule ? '定期支払いを編集' : '定期支払いを追加'} onClose={onClose} onSubmit={submit} footer={<FormFooter onCancel={onClose} />}>
+    <Modal open title={rule ? '定期の予定を編集' : '定期の予定を追加'} onClose={onClose} onSubmit={submit} footer={<FormFooter onCancel={onClose} />}>
       <FormGrid>
         <div className="span-2">
           <Segmented
@@ -380,7 +380,7 @@ export function RecurringFormModal({ rule, onClose }: { rule?: RecurringPayment;
             value={direction}
             onChange={setDirection}
             options={[
-              { value: 'expense', label: '支払い' },
+              { value: 'expense', label: '定期支出' },
               { value: 'income', label: '定期収入' },
             ]}
           />
@@ -611,7 +611,7 @@ export function EventFormModal({
   }
 
   return (
-    <Modal open title={event ? '予定を編集' : '単発の予定を追加'} onClose={onClose} onSubmit={submit} footer={<FormFooter onCancel={onClose} />}>
+    <Modal open title={event ? '単発の予定を編集' : '単発の予定を追加'} onClose={onClose} onSubmit={submit} footer={<FormFooter onCancel={onClose} />}>
       <FormGrid>
         {!event ? (
           <div className="span-2">
@@ -781,7 +781,7 @@ export function OccurrenceModal({ rule, originalDate, onClose }: { rule: Recurri
       open
       size="sm"
       title={`${rule.name} — ${f.date(originalDate)} の回`}
-      description="この回だけを変更します。他の回や定期支払いの設定は変わりません。"
+      description="この回だけを変更します。他の回や定期の予定の設定は変わりません。"
       onClose={onClose}
       onSubmit={submit}
       footer={

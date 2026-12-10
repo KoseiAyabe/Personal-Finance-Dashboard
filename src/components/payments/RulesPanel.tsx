@@ -29,7 +29,7 @@ export function RecurringPanel({ open }: { open: (target: PaymentModalTarget) =>
     <section className="panel">
       <header className="panel-header">
         <div className="panel-heading">
-          <h2 className="panel-title">定期支払い・定期収入</h2>
+          <h2 className="panel-title">定期の予定</h2>
           <p className="panel-subtitle">家賃、サブスク、分割払い、年会費、給与など。月末日は短い月では月末に調整されます。</p>
         </div>
         <div className="panel-actions">
@@ -40,8 +40,8 @@ export function RecurringPanel({ open }: { open: (target: PaymentModalTarget) =>
       </header>
       <div className="panel-body flush">
         {rules.length === 0 ? (
-          <EmptyState icon={Repeat} title="定期支払いはまだありません">
-            繰り返し発生する支払いを登録すると、カレンダーと資金チェックに自動で反映されます。
+          <EmptyState icon={Repeat} title="定期の予定はまだありません">
+            繰り返し発生する支出や収入を登録すると、カレンダーと資金チェックに自動で反映されます。
           </EmptyState>
         ) : (
           <div className="table-scroll">
@@ -54,7 +54,7 @@ export function RecurringPanel({ open }: { open: (target: PaymentModalTarget) =>
                   </th>
                   <th scope="col">繰り返し</th>
                   <th scope="col" className="hide-sm">
-                    支払い方法
+                    口座・カード
                   </th>
                   <th scope="col" className="col-actions">
                     <span className="visually-hidden">操作</span>
@@ -208,7 +208,7 @@ export function EventsPanel({ open }: { open: (target: PaymentModalTarget) => vo
         <section className="panel">
           <header className="panel-header">
             <div className="panel-heading">
-              <h2 className="panel-title">個別に変更した定期支払いの回</h2>
+              <h2 className="panel-title">定期の予定で個別に変更した回</h2>
               <p className="panel-subtitle">変更・スキップした回は、元の予定の代わりに使われます (重複しません)。</p>
             </div>
           </header>

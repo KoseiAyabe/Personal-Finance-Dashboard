@@ -228,7 +228,7 @@ try {
   await step(`__shot.click('請求を追加')`)
   await captureViewport('bill-form')
   await closeDialog()
-  await step(`__shot.tab('定期支払い')`)
+  await step(`__shot.tab('定期の予定')`)
   await step(`__shot.clickLabel('給与 (手取り) を編集')`)
   await captureViewport('recurring-income')
   await closeDialog()

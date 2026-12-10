@@ -113,7 +113,7 @@ export function checkIntegrity(data: FinanceData): IntegrityIssue[] {
       add(`scheduledEvents[${i}]`, `存在しない振替先口座を参照しています: ${event.toAccountId}`)
     }
     if (event.sourceRuleId && !rules.has(event.sourceRuleId)) {
-      add(`scheduledEvents[${i}]`, `存在しない定期支払いを参照しています: ${event.sourceRuleId}`)
+      add(`scheduledEvents[${i}]`, `存在しない定期の予定を参照しています: ${event.sourceRuleId}`)
     }
     if (event.occurrenceKey) {
       if (occurrenceKeys.has(event.occurrenceKey)) {
@@ -128,7 +128,7 @@ export function checkIntegrity(data: FinanceData): IntegrityIssue[] {
 
   data.debts.forEach((debt, i) => {
     if (debt.linkedPaymentRuleId && !rules.has(debt.linkedPaymentRuleId)) {
-      add(`debts[${i}]`, `存在しない定期支払いを参照しています: ${debt.linkedPaymentRuleId}`)
+      add(`debts[${i}]`, `存在しない定期の予定を参照しています: ${debt.linkedPaymentRuleId}`)
     }
   })
 

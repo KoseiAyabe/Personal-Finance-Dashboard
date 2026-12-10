@@ -60,13 +60,13 @@ export function PaymentItemDialog({ item, onClose, onOpen }: { item: PaymentItem
         この回を変更
       </Button>,
       <Button key="rule" variant="ghost" icon={Settings2} onClick={() => onOpen({ kind: 'rule', rule })}>
-        定期支払いの設定
+        定期の予定の設定
       </Button>,
     )
   } else if (item.source === 'event' && event) {
     actions.push(
       <Button key="edit" icon={Pencil} onClick={() => onOpen({ kind: 'event', event })}>
-        予定を編集
+        単発の予定を編集
       </Button>,
     )
   }
@@ -103,7 +103,7 @@ export function PaymentItemDialog({ item, onClose, onOpen }: { item: PaymentItem
     <Modal open size="sm" title={item.name} onClose={onClose} footer={<div className="modal-actions-wrap">{actions}</div>}>
       {item.source === 'estimatedBill' ? (
         <p className="notice notice-info">
-          定期支払い {item.estimateChargeCount} 件から推定した金額です。その他のカード利用は含まれません。明細が確定したら請求を登録してください。
+          カード払いの定期支出 {item.estimateChargeCount} 件から推定した金額です。その他のカード利用は含まれません。明細が確定したら請求を登録してください。
         </p>
       ) : null}
       {item.isCardCharge ? (

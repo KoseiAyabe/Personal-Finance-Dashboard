@@ -111,7 +111,7 @@ export function setCardArchived(data: FinanceData, cardId: string, archived: boo
 
 export function deleteCard(data: FinanceData, cardId: string): FinanceData {
   if (data.cardBills.some((b) => b.cardId === cardId) || data.recurringPayments.some((r) => r.cardId === cardId)) {
-    throw new DomainError('請求や定期支払いがあるカードは削除できません。アーカイブしてください。')
+    throw new DomainError('請求や定期支出があるカードは削除できません。アーカイブしてください。')
   }
   return { ...data, cards: without(data.cards, cardId) }
 }

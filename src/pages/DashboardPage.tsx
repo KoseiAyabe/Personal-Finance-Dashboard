@@ -262,7 +262,7 @@ export function DashboardPage({ navigate }: { navigate: (route: Route) => void }
         >
           {overdue.length === 0 && upcoming.length === 0 ? (
             <EmptyState icon={CalendarCheck2} title="予定されている引き落としはありません">
-              カードの請求や定期支払いを登録すると、ここに表示されます。
+              カードの請求や定期の予定を登録すると、ここに表示されます。
             </EmptyState>
           ) : (
             <div className="item-groups">

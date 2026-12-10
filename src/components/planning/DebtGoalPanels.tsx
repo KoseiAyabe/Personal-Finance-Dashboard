@@ -83,7 +83,7 @@ export function DebtsPanel({ debts, onEdit }: { debts: DebtProjection[]; onEdit:
                   </div>
                 </dl>
                 <p className="cell-sub">
-                  {rule ? `返済: ${rule.name} (${FREQUENCY_LABELS[rule.frequency]} ${f.money(rule.amountMinor, rule.currency)})` : '返済の定期支払いは未設定 (予定で「負債の返済」を選ぶと反映)'}
+                  {rule ? `返済: ${rule.name} (${FREQUENCY_LABELS[rule.frequency]} ${f.money(rule.amountMinor, rule.currency)})` : '返済の定期支出は未設定 (単発の予定で「負債の返済」を選ぶと反映)'}
                   {debt.targetPayoffDate ? ` · 完済目標 ${f.date(debt.targetPayoffDate)}` : ''}
                 </p>
                 <span className="tag-row">

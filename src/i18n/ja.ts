@@ -142,4 +142,4 @@ export const EMERGENCY_STATUS: Record<EmergencyFundStatus, { label: string; tone
 }
 
 /** Shown where expected recurring income was left out of a conservative calculation. */
-export const RECURRING_INCOME_HINT = '給与などの定期収入は、定期支払いの設定で「確定した収入として扱う」をオンにすると含めます。'
+export const RECURRING_INCOME_HINT = '給与などの定期収入は、編集画面で「確定した収入として扱う」をオンにすると含めます。'

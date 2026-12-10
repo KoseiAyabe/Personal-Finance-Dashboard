@@ -113,7 +113,7 @@ export function CardsPanel({ open }: { open: (target: PaymentModalTarget) => voi
             <div className="panel-body flush">
               {!hasClosingMapping(card) && cardUnmapped.length > 0 ? (
                 <p className="notice notice-warn inset">
-                  <Info size={15} aria-hidden /> 締め日が未設定のため、このカードの定期支払い ({cardUnmapped.length} 件/30日) から請求額を推定していません。明細が確定したら請求を登録してください。
+                  <Info size={15} aria-hidden /> 締め日が未設定のため、このカードの定期支出 ({cardUnmapped.length} 件/30日) から請求額を推定していません。明細が確定したら請求を登録してください。
                 </p>
               ) : null}
               {cardEstimates.length > 0 ? (

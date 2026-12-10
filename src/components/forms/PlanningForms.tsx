@@ -49,7 +49,7 @@ export function DebtFormModal({ debt, onClose }: { debt?: Debt; onClose: () => v
     if (percent.error) next.rate = percent.error
     const min = parseOptionalMoney(minimum, currency)
     if (min.error) next.minimum = min.error
-    if (linked && linked.currency !== currency) next.rule = `定期支払いの通貨 (${linked.currency}) と負債の通貨が異なります`
+    if (linked && linked.currency !== currency) next.rule = `定期支出の通貨 (${linked.currency}) と負債の通貨が異なります`
     if (payoffDate) {
       const payoffError = validateDate(payoffDate, '完済目標日')
       if (payoffError) next.payoffDate = payoffError
@@ -97,10 +97,10 @@ export function DebtFormModal({ debt, onClose }: { debt?: Debt; onClose: () => v
           {(props) => <TextInput {...props} inputMode="decimal" value={rate} onChange={(e) => setRate(e.target.value)} placeholder="例: 1.5" />}
         </Field>
         <Field
-          label="返済に使う定期支払い (任意)"
+          label="返済に使う定期支出 (任意)"
           error={errors.rule}
           className="span-2"
-          hint="紐付けると、各回の返済で元本を減らします。現金の出金は定期支払いとして1回だけ数えます。"
+          hint="紐付けると、各回の返済で元本を減らします。現金の出金は定期支出として1回だけ数えます。"
         >
           {(props) => (
             <Select {...props} value={ruleId} onChange={(e) => setRuleId(e.target.value)}>
