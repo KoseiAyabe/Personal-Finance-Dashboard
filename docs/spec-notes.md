@@ -4,6 +4,8 @@
 
 README は日本語版（`README.md`、既定）と英語版（`README.en.md`）の2つがある。画面が日本語なので日本語版を既定にした（2026-12-10）。更新するときは両方の内容を揃える。
 
+操作マニュアルは `docs/manual.md`（日本語のみ。画面が日本語のため）。画像は `docs/images/` にあり、`npm run screenshots`（`scripts/screenshots.mjs`）で撮り直す。撮影はデモデータだけを使い、日付を 2026-01-15（JST）に固定する（`scripts/generate-example.mjs` と同じ日付）。画面の見た目や文言を変えたら、画像とマニュアルの説明を更新する。
+
 要件の原本は [requirements.md](../requirements.md) です。ここには、要件書では決まっていなかった点の判断と、実装の実際の振る舞いを書きます。
 
 - 最終更新: 2026-12-10（P1 完了）

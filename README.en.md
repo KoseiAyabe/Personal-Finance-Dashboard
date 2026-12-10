@@ -12,6 +12,10 @@ Everything stays on your machine in one human-readable JSON file. There is no se
 
 > **Status:** P0 (MVP) and P1 are complete. See [Scope](#scope).
 
+![Dashboard](docs/images/dashboard.png)
+
+A step-by-step **[user guide](docs/manual.md)** covers first-time setup, the weekly routine, how to read each screen and troubleshooting. It is in Japanese only, like the UI.
+
 ## Quick start
 
 Requirements: Node.js 20.19+ or 22.12+ (developed on Node 24) and npm.
@@ -32,6 +36,7 @@ On the welcome screen, choose **デモデータで試す** (try demo data) to ex
 | `npm run test:watch` | Run the tests in watch mode |
 | `npm run lint` | Lint with oxlint (warnings fail the run) |
 | `npm run typecheck` | Type-check only |
+| `npm run screenshots` | Build, then retake the user-guide screenshots in `docs/images/` (needs Chrome) |
 
 For the best experience use desktop **Chrome or Edge** on `localhost`. See [Storage and browser support](#storage-and-browser-support).
 
@@ -50,6 +55,8 @@ For the best experience use desktop **Chrome or Edge** on `localhost`. See [Stor
   - **Debts:** add, edit and delete debts. Shows principal reduction, estimated interest and the payoff date.
   - **Savings goals:** add, edit and delete goals. Progress counts only the balances of the accounts you link; the app never sets money aside for you.
 - **Settings:** base currency, locale, manual exchange rates with a date, alert thresholds, and file actions including a dated backup.
+
+![Planning](docs/images/planning.png)
 
 ## Data file
 
@@ -149,7 +156,8 @@ src/
   i18n/ja.ts   Japanese UI strings
 tests/         Vitest tests for the domain and service layers
 examples/      synthetic example data file
-docs/          working specification notes (Japanese)
+scripts/       regenerate the example file and the user-guide screenshots (demo data only)
+docs/          user guide (manual.md) and its images (images/), working specification notes (spec-notes.md); all in Japanese
 ```
 
 Financial calculations live in `src/domain` as pure functions with tests. React components only display results and call mutations. Design decisions made during development are recorded in [`docs/spec-notes.md`](docs/spec-notes.md) (in Japanese), and the original requirements are in [`requirements.md`](requirements.md).
