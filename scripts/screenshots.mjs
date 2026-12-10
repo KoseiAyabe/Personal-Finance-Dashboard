@@ -73,9 +73,26 @@ const server = await preview({ preview: { port: 4319, open: false }, logLevel: '
 const baseUrl = server.resolvedUrls?.local[0]
 const profile = mkdtempSync(join(tmpdir(), 'pfd-screenshots-'))
 const port = 9400 + Math.floor(Math.random() * 400)
+// Native date and month inputs follow Chrome's own language, not the emulated locale.
+// Chrome on macOS ignores --lang and reads AppleLanguages. Headless Chrome takes its
+// value as the start page, so it replaces about:blank there; the resolver rule stops
+// that page, and anything else but the local preview, from being looked up.
+const startArgs = process.platform === 'darwin' ? ['-AppleLanguages', '(ja)'] : ['about:blank']
 const chrome = spawn(
   process.env.CHROME_PATH ?? defaultChrome(),
-  ['--headless=new', `--remote-debugging-port=${port}`, `--user-data-dir=${profile}`, '--no-first-run', '--no-default-browser-check', '--hide-scrollbars', '--force-color-profile=srgb', 'about:blank'],
+  [
+    '--headless=new',
+    `--remote-debugging-port=${port}`,
+    `--user-data-dir=${profile}`,
+    '--no-first-run',
+    '--no-default-browser-check',
+    '--hide-scrollbars',
+    '--force-color-profile=srgb',
+    '--lang=ja-JP',
+    '--accept-lang=ja-JP',
+    '--host-resolver-rules=MAP * ~NOTFOUND, EXCLUDE localhost',
+    ...startArgs,
+  ],
   { stdio: 'ignore' },
 )
 
@@ -124,7 +141,7 @@ try {
   }
   const go = (route) => step(`location.hash = '#/${route}'; window.scrollTo(0, 0)`, 600)
   const closeDialog = () => step(`__shot.clickLabel('閉じる')`)
-  const setViewport = (height) => send('Emulation.setDeviceMetricsOverride', { width: WIDTH, height, deviceScaleFactor: 1, mobile: false })
+  const setViewport = (height, width = WIDTH) => send('Emulation.setDeviceMetricsOverride', { width, height, deviceScaleFactor: 1, mobile: false })
 
   const save = (name, data) => {
     const file = join(OUT_DIR, `${name}.png`)
@@ -133,6 +150,9 @@ try {
   }
   /** The visible viewport, e.g. a page with an open dialog. */
   const captureViewport = async (name) => {
+    // Scripted clicks count as keyboard use, so the dialog's focused close button would
+    // show a focus ring that a mouse user never sees.
+    await evaluate('document.activeElement?.blur()')
     await wait(300)
     const { data } = await send('Page.captureScreenshot', { format: 'png' })
     save(name, data)
@@ -148,13 +168,18 @@ try {
     await setViewport(HEIGHT)
     await wait(300)
   }
-  /** One element with a small margin. */
-  const captureElement = async (name, element, margin = 16) => {
+  /** One element with a small margin. A wider viewport keeps a wide table from scrolling. */
+  const captureElement = async (name, element, { margin = 16, width = WIDTH } = {}) => {
+    if (width !== WIDTH) await setViewport(HEIGHT, width)
     await wait(300)
     const r = await evaluate(`__shot.rect(${element})`)
     const clip = { x: Math.max(0, r.x - margin), y: Math.max(0, r.y - margin), width: r.width + margin * 2, height: r.height + margin * 2, scale: 1 }
     const { data } = await send('Page.captureScreenshot', { format: 'png', clip, captureBeyondViewport: true })
     save(name, data)
+    if (width !== WIDTH) {
+      await setViewport(HEIGHT)
+      await wait(300)
+    }
   }
 
   await send('Page.enable')
@@ -211,7 +236,7 @@ try {
   // Planning
   await go('planning')
   await captureTop('planning', `__shot.panel('保有現金の実績と予測')`)
-  await captureElement('planning-monthly', `__shot.panel('月ごとの見通し')`)
+  await captureElement('planning-monthly', `__shot.panel('月ごとの見通し')`, { width: 1440 })
   await captureElement('debts-goals', `__shot.panel('負債').parentElement`)
 
   // Settings
