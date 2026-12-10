@@ -1,175 +1,189 @@
 # Personal Finance Dashboard
 
-A local-first, single-user dashboard for people who keep money in several bank accounts, cards and currencies. It answers three questions:
+**日本語** | [English](README.en.md)
 
-1. **How much cash do I have now?** Multi-currency balances converted to one base currency.
-2. **What payments are coming up?** Card bills, recurring payments and one-off events on a calendar and a list.
-3. **Will each account have enough money on the day it is debited?** Per-account funding alerts.
+複数の銀行口座・カード・通貨にお金を分けて持っている人のための、手元のパソコンだけで動く個人用のダッシュボードです。次の3つにすぐ答えられるようにします。
 
-Everything stays on your machine in one human-readable JSON file. There is no server, database, account, telemetry or cloud sync, and the app works offline once it is installed. The UI is in Japanese.
+1. **今いくらあるか**: 通貨の異なる残高を、1つの基準通貨に換算して合計します。
+2. **何の支払いが来るか**: カードの請求、定期支払い、単発の予定をカレンダーと一覧で確認できます。
+3. **引き落とし日に口座の残高は足りるか**: 口座ごとに資金の不足を知らせます。
 
-> **Status:** P0 (MVP) and P1 are complete. CSV import and CSV/ICS export from the original requirements were dropped. See [Scope](#scope).
+データはすべて、手元の1つの JSON ファイル（人が読める形式）に保存します。サーバー、データベース、アカウント登録、利用状況の送信、クラウド同期はありません。インストールしたあとはオフラインでも動きます。
 
-## Quick start
+> **状況:** P0（MVP）と P1 は実装済みです。当初の要件にあった CSV 取り込みと CSV・ICS 書き出しは見送りました。詳しくは[範囲](#範囲)を参照してください。
 
-Requirements: Node.js 20.19+ or 22.12+ (developed on Node 24) and npm.
+## はじめ方
+
+必要なもの: Node.js 20.19 以上または 22.12 以上（開発は Node 24）と npm。
 
 ```sh
 npm install
 npm run dev        # http://localhost:5173
 ```
 
-On the welcome screen, choose **デモデータで試す** (try demo data) to explore with synthetic data, **新規データを作成** (create new data) to start an empty file, or **ファイルを選択** (choose file) to open an existing `finance.json`.
+最初の画面で、次のどれかを選びます。
 
-| Command | What it does |
+- **デモデータで試す**: 架空のデータで機能を試せます。
+- **新規データを作成**: 空のファイルから始めます。
+- **ファイルを選択**: 保存済みの `finance.json` を開きます。
+
+| コマンド | 内容 |
 | --- | --- |
-| `npm run dev` | Start the development server |
-| `npm run build` | Type-check and build the production bundle into `dist/` |
-| `npm run preview` | Serve the production build locally |
-| `npm test` | Run the automated tests once (Vitest) |
-| `npm run test:watch` | Run the tests in watch mode |
-| `npm run lint` | Lint with oxlint (warnings fail the run) |
-| `npm run typecheck` | Type-check only |
+| `npm run dev` | 開発サーバーを起動する |
+| `npm run build` | 型チェックのうえ、本番用のファイルを `dist/` に作る |
+| `npm run preview` | 本番用のビルドを手元で表示する |
+| `npm test` | 自動テストを1回実行する（Vitest） |
+| `npm run test:watch` | テストを監視モードで実行する |
+| `npm run lint` | oxlint で検査する（警告があれば失敗） |
+| `npm run typecheck` | 型チェックだけを行う |
 
-For the best experience use desktop **Chrome or Edge** on `localhost`. See [Storage and browser support](#storage-and-browser-support).
+デスクトップの **Chrome または Edge** で `localhost` を開くのがおすすめです。理由は[保存とブラウザの対応](#保存とブラウザの対応)を参照してください。
 
-## Features
+## 機能
 
-- **Dashboard:** total cash in the base currency, last update and FX-rate dates, warnings for stale or missing data, funding alerts, payments due in the next 30 days (confirmed and estimated shown separately), cash trend chart with a table view, currency composition, and balances by account.
-- **Accounts and balances:** create, edit, archive and delete (unused) accounts, group multi-currency wallets, and exclude accounts from assets. Enter all balances at once on a given date, record a single account, view each account's history, and correct or delete past records with confirmation.
-- **Payments:** cards (closing day, payment day and month offset, funding account), monthly card bills (estimated, confirmed, paid or cancelled; the amount can be left unknown), recurring payments (weekly, monthly or yearly; from an account or charged to a card), and one-off income, expense and transfer events. A month calendar and a filterable list. You can edit or skip a single occurrence without creating a duplicate.
-- **Funding alerts:** for each account, a cumulative projected balance from the latest balance record, the earliest shortage date, and the extra money needed. Severity is 緊急 (critical), 注意 (warning), 予定 (planned), 要確認 (needs review) or 資金確保 (funded). By default only confirmed income counts; you can switch to include planned income.
-- **Planning (P1):** a monthly cash forecast for 1–12 months.
-  - **Scenarios:** confirmed income only (default), or including planned income.
-  - **Headline figures:** current cash, the end-of-period estimate, the lowest month-end balance (with the number of accounts that go short), and the emergency-fund status.
-  - **Cash chart:** recorded cash (solid line) next to both scenarios (dashed lines), with a table view.
-  - **Monthly outlook:** money in and out per month as bars and a table, with fees and FX differences shown separately, plus the debt balance and interest.
-  - **By account:** month-end balances in each account's own currency.
-  - **Debts:** add, edit and delete debts. Shows principal reduction, estimated interest and the payoff date.
-  - **Savings goals:** add, edit and delete goals. Progress counts only the balances of the accounts you link; the app never sets money aside for you.
-- **Settings:** base currency, locale, manual exchange rates with a date, alert thresholds, and file actions including a dated backup.
+- **ダッシュボード**: 基準通貨での保有現金の合計、最終更新日と為替レートの日付、古いデータや欠けているデータの警告、資金アラート、30日以内の支払い（確定と見込みを分けて表示）、保有現金の推移グラフ（表でも表示可）、通貨別の構成、口座別の残高。
+- **口座・残高**: 口座の作成・編集・アーカイブ・削除（使われていない口座のみ）、多通貨ウォレットのグループ化、資産から除外する設定。全口座の残高を日付を指定してまとめて記録することも、1口座だけ記録することもできます。口座ごとの履歴を表示し、過去の記録は確認のうえで修正・削除できます。
+- **支払い**:
+  - カード（締め日、支払日と何か月後に払うか、引き落とし口座）
+  - 毎月のカードの請求（見込み・確定・支払済み・取消。金額は未確定のままでも登録できます）
+  - 定期支払い（毎週・毎月・毎年。口座からの引き落とし、またはカード払い）
+  - 単発の収入・支出・振替の予定
+  - 月のカレンダーと、絞り込みのできる一覧で確認できます。定期支払いの1回分だけを、重複させずに変更・スキップできます。
+- **資金アラート**: 口座ごとに、最新の残高記録から予定を日付順に差し引いた予測残高、最初に不足する日、必要な追加入金額を表示します。状態は 緊急・注意・予定・要確認・資金確保 の5段階です。既定では確定した入金だけを数え、入金予定を含める表示にも切り替えられます。
+- **資金計画**: 1〜12か月の、月ごとの資金の見通し。
+  - **シナリオ**: 確定した入金のみ（既定）か、入金予定を含めるか。
+  - **指標**: 現在の保有現金、期間末の見込み、最も少ない月末残高（不足する口座の数も表示）、生活防衛資金の状態。
+  - **グラフ**: 実績（実線）と、2つのシナリオの予測（点線）を並べて表示します。表でも表示できます。
+  - **月ごとの見通し**: 月ごとの入金と出金の棒グラフと表。手数料と為替の差は別に表示し、負債の残高と利息も示します。
+  - **口座別**: 各口座の通貨のままの月末残高。
+  - **負債**: 追加・編集・削除。元本の減り方、利息の推定、完済の見込み日を表示します。
+  - **貯蓄の目標**: 追加・編集・削除。進捗には、目標に紐付けた口座の残高だけを数えます。お金を自動で取り分けることはありません。
+- **設定**: 基準通貨、表示形式、為替レート（手入力、日付付き）、アラートの基準となる日数、ファイルの操作（日付付きバックアップを含む）。
 
-## Data file
+## データファイル
 
-All data lives in one JSON file. [`examples/finance.example.json`](examples/finance.example.json) is a complete synthetic example. Regenerate it with `node scripts/generate-example.mjs` after changing the demo data.
+データはすべて1つの JSON ファイルに入っています。[`examples/finance.example.json`](examples/finance.example.json) が、架空のデータによる完全な例です。デモデータを変えたら、`node scripts/generate-example.mjs` で作り直してください。
 
 ```jsonc
 {
   "schemaVersion": 1,
   "settings": { "baseCurrency": "JPY", "locale": "ja-JP", "alertDays": 7, "criticalDays": 3, "forecastMonths": 6, "staleBalanceDays": 31 },
   "exchangeRates": { "asOfDate": "2026-01-13", "ratesToBase": { "JPY": 1, "USD": 151.2 } },
-  "accounts": [],          // bank | wallet | cash | other; includeInAssets; optional group
-  "balanceHistory": [],    // snapshots: asOfDate, balances[], the rates and base currency at that time, complete | partial
-  "cards": [],             // no card numbers: name, currency, paymentAccountId, closingDay?, paymentDay, paymentMonthOffset
-  "cardBills": [],         // one per card and billingMonth (the closing month); amountMinor may be null (unknown)
-  "recurringPayments": [], // weekly | monthly | yearly; route account | card; optional inclusive endDate; income may set confirmedIncome: true
-  "scheduledEvents": [],   // one-off income/expense/transfer, and per-occurrence overrides of recurring rules
-  "debts": [],             // P1, optional
-  "goals": []              // P1, optional
+  "accounts": [],          // bank | wallet | cash | other、includeInAssets（資産に含めるか）、group（任意）
+  "balanceHistory": [],    // スナップショット: asOfDate、balances[]、その時点のレートと基準通貨、complete | partial
+  "cards": [],             // カード番号は持たない: name、currency、paymentAccountId、closingDay（任意）、paymentDay、paymentMonthOffset
+  "cardBills": [],         // カードと billingMonth（締め月）ごとに1件。amountMinor は null（未確定）でもよい
+  "recurringPayments": [], // weekly | monthly | yearly、route は account | card、endDate（任意・その日を含む）、収入は confirmedIncome: true を指定できる
+  "scheduledEvents": [],   // 単発の収入・支出・振替と、定期支払いの1回分の変更
+  "debts": [],             // P1、省略可
+  "goals": []              // P1、省略可
 }
 ```
 
-- **Money** is stored as integers in minor units: JPY and KRW have 0 decimal places, the other supported currencies have 2. Supported currencies are JPY, USD, EUR, GBP, CAD, AUD, NZD, CHF, SGD, HKD, KRW and CNY.
-- **Exchange rates** give how many base-currency units equal one unit of the other currency. The base currency is always 1.
-- **Dates** are `YYYY-MM-DD` in local time. Timestamps are ISO 8601 UTC.
-- When you open a file, it is checked against the schema (Zod) and for referential integrity. If the file is invalid, the app lists the errors and keeps the data that is currently open.
-- No account numbers, card numbers, CVVs, passwords or tokens are needed, so do not enter them.
+- **金額**は、通貨の最小単位の整数で保存します。JPY と KRW は小数なし、それ以外の対応通貨は小数2桁です。対応通貨は JPY、USD、EUR、GBP、CAD、AUD、NZD、CHF、SGD、HKD、KRW、CNY です。
+- **為替レート**は、その通貨1単位が基準通貨でいくらかを表します。基準通貨は常に 1 です。
+- **日付**は端末の現地時間の `YYYY-MM-DD`、記録時刻は ISO 8601（UTC）です。
+- ファイルを開くときに、スキーマ（Zod）と参照の整合性を検査します。問題があればエラーを一覧で表示し、開いていたデータはそのまま残します。
+- 口座番号、カード番号、CVV、パスワード、トークンは必要ありません。入力しないでください。
 
-## Storage and browser support
+## 保存とブラウザの対応
 
-| | Chrome / Edge (desktop) | Safari, Firefox, mobile browsers |
+| | Chrome / Edge（デスクトップ） | Safari、Firefox、スマホのブラウザ |
 | --- | --- | --- |
-| Open a file | File picker (File System Access API) | Standard file input |
-| Save | Overwrites the opened file in place (**保存**, ⌘S / Ctrl+S) | Downloads a **copy** only; the original file is never overwritten |
-| Save to a new location | **名前を付けて保存** (⇧⌘S / Shift+Ctrl+S) | Downloads a copy |
+| ファイルを開く | ファイル選択（File System Access API） | 通常のファイル入力 |
+| 保存 | 開いたファイルに上書き（**保存**、⌘S / Ctrl+S） | **コピー**のダウンロードのみ。元のファイルは上書きされません |
+| 別の場所に保存 | **名前を付けて保存**（⇧⌘S / Shift+Ctrl+S） | コピーをダウンロード |
 
-- The app reports a save as successful only after `createWritable`, `write` and `close` have all finished. If a save fails, your changes stay in memory as unsaved, so you can retry or download a copy.
-- If write permission has been revoked, the app asks for it again when you click save. If you refuse, the error message offers to save to another location.
-- File handles are not kept between sessions. After you reload the page, open the file again.
-- The app does not keep financial data in browser storage (localStorage or IndexedDB). When you close the tab, the only copy is your file.
-- If you leave the page with unsaved changes, the browser warns you. It does not warn if the latest state was already downloaded as a copy.
-- **バックアップ** (backup) downloads `finance-backup-YYYY-MM-DD.json`. Make a backup before large edits.
-- Demo data can never overwrite your file. Saving it always asks for a new location.
+- 保存は、`createWritable`、`write`、`close` がすべて終わってから成功と表示します。失敗した場合は変更が未保存のまま残るので、やり直すか、コピーをダウンロードできます。
+- 書き込みの許可が取り消されていた場合は、保存ボタンを押したときに改めて許可を求めます。拒否した場合は、エラーの表示から別の場所に保存できます。
+- ファイルの参照は、ページをまたいで保持しません。ページを再読み込みしたら、ファイルを開き直してください。
+- お金のデータをブラウザのストレージ（localStorage や IndexedDB）には保存しません。タブを閉じると、残るのはファイルだけです。
+- 未保存の変更があるままページを離れようとすると、ブラウザが警告します。最新の状態をコピーとしてダウンロード済みなら警告しません。
+- **日付付きバックアップ**で `finance-backup-YYYY-MM-DD.json` をダウンロードできます。まとめて入力・修正する前に作っておくと安心です。
+- デモデータがあなたのファイルを上書きすることはありません。デモデータを保存するときは、必ず新しい保存先を選びます。
 
-## Privacy
+## プライバシー
 
-- The data file is **plain-text JSON and is not encrypted** by this app. Keep it somewhere private, and not in a shared folder or public repository.
-- `.gitignore` excludes `finance.json`, `finance-*.json`, `*.private.json`, `*.private.csv` and the `data/`, `backups/` and `private/` folders. `.gitignore` does not untrack files that are already committed. Review staged changes and history before you publish.
-- Everything in this repository (demo data, fixtures, the example file, tests) is synthetic. Do not add real balances, names, screenshots or statements to issues, tests or commits.
-- The app never logs financial data to the console and makes no network requests at runtime. All fonts and assets are bundled.
+- データファイルは**暗号化されないプレーンテキストの JSON** です。共有フォルダや公開リポジトリではなく、自分だけが使える場所に置いてください。
+- `.gitignore` で `finance.json`、`finance-*.json`、`*.private.json`、`*.private.csv` と、`data/`、`backups/`、`private/` フォルダを除外しています。ただし、すでにコミットしたファイルは `.gitignore` では除外されません。公開する前に、ステージした変更と履歴を確認してください。
+- このリポジトリにあるデータ（デモデータ、テスト用のデータ、例のファイル）はすべて架空のものです。実際の残高、名前、スクリーンショット、明細を、issue、テスト、コミットに含めないでください。
+- アプリはお金のデータをコンソールに出力せず、実行中にネットワークとの通信もしません。フォントなどもすべて同梱しています。
 
-## Calculation rules and assumptions
+## 計算のルールと前提
 
-- **Rounding:** amounts are converted exactly, summed, and rounded **once per total** to the base currency's minor unit, with halves rounded away from zero.
-- **Missing data is never zero:** if a balance or exchange rate is missing, the total is marked incomplete and the known part is shown separately. Unknown bill amounts are shown as 未確定 (not yet known).
-- **History is not rewritten:** the trend chart uses only complete snapshots, each converted with the rates saved in that snapshot. A snapshot in a different base currency is converted only if its own rates allow it. Otherwise it is excluded, and the chart says so.
-- **Balances are observations,** not income or spending. The app never infers transactions from balance changes.
-- **Recurrence:** a monthly payment on the 29th–31st moves to the last day of shorter months without shifting later months (Jan 31 → Feb 28 → Mar 31). A yearly Feb 29 becomes Feb 28 in non-leap years. End dates are inclusive. Each occurrence is identified as `ruleId:date`, so an edit or skip replaces that occurrence instead of adding another.
-- **Card bills:** `billingMonth` is the month the statement closes. A charge on or before the closing day belongs to that month, and a later charge to the next month. The default due date is `paymentDay` of `billingMonth + paymentMonthOffset`. Holidays are **not** adjusted, so enter the date the issuer confirms. If a bill (other than cancelled) exists for a month, it replaces the estimate built from card-charged recurring payments, so nothing is counted twice. A card without a closing day is never estimated. Instead, it asks you to enter the bill (要確認).
-- **Funding alerts** are calculated per account in that account's currency, starting from its latest balance record. Payments due on the same day are combined.
-  - A paid item dated on or before the record is not deducted. A paid item dated after it is deducted once until you record a new balance.
-  - An unpaid item dated on or before the record is deducted and flagged for reconciliation.
-  - An overdue unpaid item is critical.
-  - Recurring items dated before the record are assumed to be included in it. On the record date itself, expenses are deducted (flagged for reconciliation) and income is ignored.
-- **Conservative mode** (the default) counts confirmed income only. By default, recurring income counts as estimated. For a fixed salary, turn on **確定した収入として扱う** (treat as confirmed income) on the recurring income; every payday then counts as confirmed. To count a single payday instead, edit that occurrence.
-- **Forecast:** each account starts from its latest balance record and uses the same flow rules as the funding alerts. Transfers between your own accounts do not change the total, apart from explicit fees. FX and rounding differences are shown separately. The total uses the current exchange rates, fixed for the whole period. Accounts without a balance or a rate are left out of the total, and the page says which ones.
-- **Debts:** only payments dated after the debt's balance date count. Each payment is split into interest and principal. Interest uses the amount entered on the event, or is estimated from the annual rate and labeled as an estimate. Principal reduces the debt and interest is an expense. The cash outflow is counted once, by the payment itself. A debt event on the same date as its linked recurring payment replaces that occurrence.
-- **Dates** use the device's local calendar. The app re-checks the date every minute and whenever the window regains focus, and recalculates when the day changes.
-- **No background notifications:** alerts appear only inside the app while it is open.
+- **端数の丸め**: 金額は誤差なく換算して合計し、**合計ごとに1回だけ**基準通貨の最小単位に丸めます（0.5 は 0 から遠い方へ丸めます）。
+- **欠けたデータを 0 とみなさない**: 残高や為替レートが欠けている場合、合計は「不完全」と表示し、分かっている部分を分けて示します。金額が未確定の請求は「未確定」と表示します。
+- **過去を書き換えない**: 推移グラフには全口座の記録（完全なスナップショット）だけを使い、それぞれ記録したときに保存したレートで換算します。基準通貨の異なる記録は、その記録自身のレートで換算できる場合だけ使います。換算できない記録は除外し、グラフにその旨を表示します。
+- **残高は観測値**: 残高の記録は収入や支出ではありません。残高の差から取引を推測することはしません。
+- **繰り返し**: 毎月 29〜31 日の支払いは、日数の少ない月は末日に寄せ、翌月以降の日付はずらしません（1/31 → 2/28 → 3/31）。毎年 2/29 は、うるう年以外は 2/28 にします。終了日はその日を含みます。各回は `ルールID:日付` で識別するので、1回分の変更やスキップは、重複せずにその回を置き換えます。
+- **カードの請求**: `billingMonth` は締め月です。締め日以前の利用はその月、締め日より後の利用は翌月の締めになります。引き落とし日の初期値は、`billingMonth + paymentMonthOffset` の月の `paymentDay` です。祝日に合わせた調整は**しない**ので、カード会社が示す日付を入力してください。ある月に請求（取消以外）があれば、その月のカード払いの定期支払いから作った見込み額を置き換えるため、二重には数えません。締め日のないカードは見込み額を作らず、請求の入力を求めます（要確認）。
+- **資金アラート**は口座ごとに、その口座の通貨で、最新の残高記録から計算します。同じ日の支払いは合算します。
+  - 記録日以前の支払済みの予定は差し引きません。記録日より後の支払済みの予定は、新しい残高を記録するまで1回だけ差し引きます。
+  - 記録日以前の未払いの予定は差し引き、照合が必要と表示します。
+  - 期日を過ぎた未払いは「緊急」です。
+  - 記録日より前の定期支払いは、記録した残高に反映済みとみなします。記録日当日の分は、支出は差し引いて照合が必要と表示し、収入は数えません。
+- **保守的な計算**（既定）は、確定した入金だけを数えます。定期収入は、既定では見込みとして扱います。金額の決まった給与などは、定期収入の **確定した収入として扱う** をオンにすると、毎回を確定した入金として数えます。1回分だけ数えたい場合は、その回を編集してください。
+- **資金計画の予測**: 各口座の最新の残高記録から始め、資金アラートと同じルールで入出金を数えます。自分の口座間の振替は、明示した手数料を除いて合計を変えません。為替と端数の差は別に表示します。合計は現在の為替レートで換算し、期間中は固定します。残高やレートのない口座は合計から除外し、どの口座かを画面に表示します。
+- **負債**: 負債の記録日より後の返済だけを数えます。各返済は利息と元本に分けます。利息は予定に入力した額を使い、なければ年利から推定して「推定」と表示します。元本の返済は負債を減らし、利息は費用として扱います。現金の出金は、返済の予定の側で1回だけ数えます。紐付けた定期支払いと同じ日付に負債の返済の予定がある場合は、その予定が定期支払いの回を置き換えます。
+- **日付**は端末の現地の暦で扱います。1分ごとと、ウィンドウにフォーカスが戻ったときに日付を確認し、日付が変わっていれば再計算します。
+- **バックグラウンドの通知はありません**: アラートは、アプリを開いている間に画面の中にだけ表示します。
 
-## Manual smoke test
+## 手動のスモークテスト
 
-Run this after changes to persistence or the main flows. Use Chrome or Edge with `npm run dev` or `npm run build && npm run preview`.
+保存まわりや主な操作を変えたあとに行います。Chrome か Edge で、`npm run dev` か `npm run build && npm run preview` を使います。
 
-1. Choose **新規データを作成** (create new data) with base currency JPY.
-2. **口座・残高 → 口座を追加** (accounts → add account): add a JPY bank account.
-3. **残高を一括更新** (update all balances): enter 40,000 for today and choose **記録する** (record).
-4. **支払い → カード・請求 → カードを追加** (payments → cards & bills → add card): add a card paid from that account.
-5. **請求を追加** (add bill): a confirmed bill of 55,000 due in 5 days.
-6. Open the dashboard. Expect a total of ¥40,000 and a 注意 (warning) alert for that account asking for ¥15,000.
-7. **名前を付けて保存** (save as): save as `finance.json` in a folder outside this repository. Expect a success toast, and the top bar shows the file name.
-8. Reload the page, open the same file, and check that the total and alert are unchanged.
-9. Edit the bill to 35,000. The alert should clear (資金確保, funded). Press ⌘S / Ctrl+S and confirm the file was overwritten.
-10. Make another change and try to close the tab. The browser should warn about unsaved changes.
-11. Repeat steps 7–8 in Safari or Firefox (download a copy, then open it with the file input).
-12. Narrow the window below 900 px and check that the bottom navigation and pages are usable.
-13. Open **資金計画** (planning). The month that contains the bill's due date should end at ¥5,000 (40,000 − 35,000). Add a goal linked to the account and a debt, and check that both appear and that the file is marked as having unsaved changes.
+1. 基準通貨を JPY にして **新規データを作成** を選ぶ。
+2. **口座・残高 → 口座を追加** で、JPY の銀行口座を追加する。
+3. **残高を一括更新** で、今日の残高に 40,000 を入力して **記録する** を押す。
+4. **支払い → カード・請求 → カードを追加** で、その口座から引き落とすカードを追加する。
+5. **請求を追加** で、引き落とし日が5日後の、確定した請求 55,000 を追加する。
+6. ダッシュボードを開く。合計が ¥40,000 で、その口座に ¥15,000 の入金を求める「注意」のアラートが出ること。
+7. **名前を付けて保存** で、このリポジトリの外のフォルダに `finance.json` として保存する。成功の通知が出て、上部にファイル名が表示されること。
+8. ページを再読み込みして同じファイルを開き、合計とアラートが変わっていないこと。
+9. 請求を 35,000 に変更する。アラートが消えて「資金確保」になること。⌘S / Ctrl+S を押し、ファイルが上書きされたことを確認する。
+10. もう一度何かを変更してから、タブを閉じようとする。未保存の変更についてブラウザが警告すること。
+11. Safari か Firefox で手順 7〜8 を繰り返す（コピーをダウンロードし、ファイル入力から開く）。
+12. ウィンドウの幅を 900px より狭くして、下部のナビゲーションと各ページが使えること。
+13. **資金計画** を開く。請求の引き落とし日を含む月の月末が ¥5,000（40,000 − 35,000）になること。口座に紐付けた目標と負債を追加して、両方が表示され、ファイルが未保存の状態になること。
 
-## Project structure
+## フォルダ構成
 
 ```
 src/
-  domain/      pure financial logic (money, dates, recurrence, billing, funding, assets, schema, mutations, demo data)
-  services/    JSON validation/serialization and file persistence adapters
-  state/       document state (React context): open/save/dirty tracking
-  components/  UI building blocks, forms, charts, payment views
-  pages/       Dashboard, Accounts, Payments, Planning, Settings
-  i18n/ja.ts   Japanese UI strings
-tests/         Vitest tests for the domain and service layers
-examples/      synthetic example data file
-docs/          working specification notes (Japanese)
+  domain/      お金の計算ロジック（金額、日付、繰り返し、請求、資金アラート、資産、資金計画、スキーマ、データの変更、デモデータ）
+  services/    JSON の検証と書き出し、ファイルの保存方式
+  state/       開いているデータの状態（React context）: 開く・保存・未保存の管理
+  components/  UI の部品、フォーム、グラフ、支払い・資金計画の表示
+  pages/       ダッシュボード、口座・残高、支払い、資金計画、設定
+  i18n/ja.ts   画面の文言（日本語）
+tests/         計算ロジックと保存処理の Vitest テスト
+examples/      架空のデータによる例のファイル
+docs/          仕様メモ
 ```
 
-Financial calculations live in `src/domain` as pure functions with tests. React components only display results and call mutations. Design decisions made during development are recorded in [`docs/spec-notes.md`](docs/spec-notes.md) (in Japanese), and the original requirements are in [`requirements.md`](requirements.md).
+お金の計算は、テスト付きの純粋関数として `src/domain` にまとめています。React のコンポーネントは、結果を表示し、データの変更を呼び出すだけです。開発中に決めたことは [`docs/spec-notes.md`](docs/spec-notes.md) に、元の要件は [`requirements.md`](requirements.md)（英語）にあります。
 
-## Scope
+## 範囲
 
-- **P0 (done):** local JSON open and save; account CRUD; multi-currency balances; balance snapshots; dashboard charts; cards and bills; recurring payments; payment calendar and list; per-account funding alerts.
-- **P1 (done):** the Planning page with the monthly cash-flow forecast, debt and savings-goal editing, the "include planned income" funding mode, and recurring income that can be treated as confirmed.
-- **Dropped from P1:** CSV snapshot import, CSV export and ICS export. The app has one user who opens it at least weekly, so calendar reminders and spreadsheet exports are not needed, and the JSON file (with dated backups) already keeps the data portable. Importing spreadsheets would only help with a one-time initial load, and personal spreadsheets vary too much in layout for a generic importer to be worth building. To add past history, use **残高を一括更新** (update all balances) with a past date and that day's exchange rates.
-- **Out of scope:** authentication, cloud sync, databases, bank integrations, scraping, payment execution, and a mandatory daily expense ledger.
+- **P0（実装済み）**: ローカルの JSON ファイルの作成・保存・読み込み、口座の管理、多通貨の残高、残高のスナップショット、ダッシュボードのグラフ、カードと請求、定期支払い、支払いのカレンダーと一覧、口座ごとの資金アラート。
+- **P1（実装済み）**: 月ごとのキャッシュフローを予測する資金計画ページ、負債と貯蓄の目標の入力、資金アラートの「入金予定を含む」表示、定期収入を確定した収入として扱う設定。
+- **P1 から見送ったもの**: CSV 取り込み、CSV 書き出し、ICS（カレンダー）書き出し。
+  - 使うのは本人1人で、少なくとも週に1回はアプリを開くので、カレンダーへの通知や表計算ソフト向けの書き出しは必要ありません。データは JSON ファイル（日付付きバックアップを含む）でいつでも取り出せます。
+  - 表計算シートの取り込みは最初の一度きりの用途で、個人のシートは形式がまちまちなので、汎用の取り込み機能を作る手間に見合いません。
+  - 過去の推移を入れたい場合は、**残高を一括更新** で過去の日付とその日の為替レートを指定して入力してください。
+- **対象外**: ログイン、クラウド同期、データベース、銀行との連携、スクレイピング、支払いの実行、毎日の家計簿の入力の強制。
 
-## Known limitations
+## 既知の制約
 
-- Exchange rates are entered manually. There is no automatic FX download.
-- Due dates are not adjusted for holidays.
-- In-place saving needs the File System Access API (desktop Chrome or Edge). Other browsers can only download copies.
-- After a reload you must reopen the file.
-- The data file is not encrypted.
-- Day-to-day spending (groceries and so on) is in the forecast only if you add it as a recurring payment. It is not estimated from your history.
-- There is no CSV import or export, and no calendar (ICS) export. Past balances are entered by hand.
-- The UI is Japanese only. Strings are kept in `src/i18n/ja.ts`.
+- 為替レートは手入力です。自動では取得しません。
+- 引き落とし日は、祝日に合わせて調整しません。
+- 開いたファイルへの上書き保存には、File System Access API（デスクトップの Chrome か Edge）が必要です。それ以外のブラウザでは、コピーのダウンロードだけになります。
+- ページを再読み込みしたら、ファイルを開き直す必要があります。
+- データファイルは暗号化されません。
+- 食費などの日々の支出は、定期支払いとして登録した分だけが予測に入ります。実績から推定はしません。
+- CSV の取り込み・書き出しと、カレンダー（ICS）への書き出しはありません。過去の残高は手で入力します。
+- 画面は日本語のみです。文言は `src/i18n/ja.ts` にまとめています。
 
-## License
+## ライセンス
 
-The repository owner has not chosen a license yet.
+リポジトリの所有者は、まだライセンスを決めていません。
