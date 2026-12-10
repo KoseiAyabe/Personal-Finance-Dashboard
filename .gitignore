@@ -1,0 +1,32 @@
+# Dependencies and build output
+node_modules/
+dist/
+dist-ssr/
+coverage/
+*.tsbuildinfo
+
+# Private financial data — never commit real files.
+# Keep real data OUTSIDE this repository whenever possible.
+data/
+backups/
+private/
+finance.json
+finance-*.json
+*.private.json
+*.private.csv
+
+# Environment
+.env
+.env.*
+!.env.example
+
+# Logs
+*.log
+npm-debug.log*
+
+# Editors / OS
+.DS_Store
+.idea/
+.vscode/*
+!.vscode/extensions.json
+*.local
