@@ -30,7 +30,7 @@ export function RecurringPanel({ open }: { open: (target: PaymentModalTarget) =>
       <header className="panel-header">
         <div className="panel-heading">
           <h2 className="panel-title">定期の予定</h2>
-          <p className="panel-subtitle">家賃、サブスク、分割払い、年会費、給与など。月末日は短い月では月末に調整されます。</p>
+          <p className="panel-subtitle">家賃、サブスク、分割払い、年会費、給与、口座間の振替など。月末日は短い月では月末に調整されます。</p>
         </div>
         <div className="panel-actions">
           <Button variant="primary" icon={Plus} onClick={() => open({ kind: 'rule' })} disabled={data.accounts.length === 0}>
@@ -41,7 +41,7 @@ export function RecurringPanel({ open }: { open: (target: PaymentModalTarget) =>
       <div className="panel-body flush">
         {rules.length === 0 ? (
           <EmptyState icon={Repeat} title="定期の予定はまだありません">
-            繰り返し発生する支出や収入を登録すると、カレンダーと資金チェックに自動で反映されます。
+            繰り返し発生する支出・収入・振替を登録すると、カレンダーと資金チェックに自動で反映されます。
           </EmptyState>
         ) : (
           <div className="table-scroll">
@@ -69,7 +69,7 @@ export function RecurringPanel({ open }: { open: (target: PaymentModalTarget) =>
                       <th scope="row">
                         <span className="cell-main">{rule.name}</span>
                         <span className="cell-sub">
-                          {rule.direction === 'income' ? <Tag tone="good">収入</Tag> : null}
+                          {rule.direction === 'income' ? <Tag tone="good">収入</Tag> : rule.direction === 'transfer' ? <Tag>振替</Tag> : null}
                           {rule.direction === 'income' && rule.confirmedIncome ? <Tag tone="info">確定扱い</Tag> : null}
                           {rule.category !== 'other' ? rule.category : ''}
                           {!rule.active ? <Tag>停止中</Tag> : null}
@@ -84,7 +84,11 @@ export function RecurringPanel({ open }: { open: (target: PaymentModalTarget) =>
                         </span>
                       </td>
                       <td className="hide-sm muted">
-                        {rule.route === 'card' ? `カード: ${cards.get(rule.cardId ?? '') ?? '不明'}` : accounts.get(rule.accountId ?? '') ?? '不明'}
+                        {rule.route === 'card'
+                          ? `カード: ${cards.get(rule.cardId ?? '') ?? '不明'}`
+                          : rule.direction === 'transfer'
+                            ? `${accounts.get(rule.accountId ?? '') ?? '不明'} → ${accounts.get(rule.toAccountId ?? '') ?? '不明'}`
+                            : (accounts.get(rule.accountId ?? '') ?? '不明')}
                       </td>
                       <td className="row-actions">
                         <IconButton icon={Pencil} label={`${rule.name} を編集`} onClick={() => open({ kind: 'rule', rule })} />

@@ -49,7 +49,7 @@ export function accountUsage(data: FinanceData, accountId: string): AccountUsage
     observations: data.balanceHistory.filter((s) => s.balances.some((b) => b.accountId === accountId)).length,
     cards: data.cards.filter((c) => c.paymentAccountId === accountId).length,
     bills: data.cardBills.filter((b) => b.paymentAccountId === accountId).length,
-    rules: data.recurringPayments.filter((r) => r.accountId === accountId).length,
+    rules: data.recurringPayments.filter((r) => r.accountId === accountId || r.toAccountId === accountId).length,
     events: data.scheduledEvents.filter((e) => e.accountId === accountId || e.toAccountId === accountId).length,
     goals: data.goals.filter((g) => g.linkedAccountIds.includes(accountId)).length,
   }
@@ -147,17 +147,38 @@ export function deleteBill(data: FinanceData, billId: string): FinanceData {
 }
 
 export function saveRule(data: FinanceData, rule: RecurringPayment): FinanceData {
+  const transfer = rule.direction === 'transfer'
+  if (transfer && rule.route !== 'account') throw new DomainError('振替は口座からにしてください')
   if (rule.route === 'account') {
     const account = data.accounts.find((a) => a.id === rule.accountId)
-    if (!account) throw new DomainError('引き落とし口座を選択してください')
+    if (!account) throw new DomainError(transfer ? '振替元の口座を選択してください' : '引き落とし口座を選択してください')
     if (account.currency !== rule.currency) {
       throw new DomainError(`口座引き落としの通貨は口座の通貨 (${account.currency}) と同じにしてください`)
     }
   } else if (!data.cards.some((c) => c.id === rule.cardId)) {
     throw new DomainError('カードを選択してください')
   }
-  const cleaned: RecurringPayment =
-    rule.route === 'account' ? { ...rule, cardId: undefined } : { ...rule, accountId: undefined }
+  if (transfer) {
+    const destination = data.accounts.find((a) => a.id === rule.toAccountId)
+    if (!destination) throw new DomainError('振替先の口座を選択してください')
+    if (destination.id === rule.accountId) throw new DomainError('振替元と異なる口座を選択してください')
+    if (destination.currency !== rule.currency) {
+      throw new DomainError(`定期振替の振替先は、振替元と同じ通貨 (${rule.currency}) の口座にしてください`)
+    }
+  }
+  // Overrides copy the rule's kind when they are made, so a kind change would leave them behind.
+  const existing = data.recurringPayments.find((r) => r.id === rule.id)
+  if (existing && existing.direction !== rule.direction && data.scheduledEvents.some((e) => e.sourceRuleId === rule.id)) {
+    throw new DomainError('個別に変更した回があるため、種類は変更できません。変更した回を元に戻すか、新しく登録してください。')
+  }
+  const cleaned: RecurringPayment = {
+    ...rule,
+    accountId: rule.route === 'account' ? rule.accountId : undefined,
+    cardId: rule.route === 'card' ? rule.cardId : undefined,
+    toAccountId: transfer ? rule.toAccountId : undefined,
+    feeMinor: transfer ? rule.feeMinor : undefined,
+    confirmedIncome: rule.direction === 'income' ? rule.confirmedIncome : undefined,
+  }
   return { ...data, recurringPayments: upsert(data.recurringPayments, cleaned) }
 }
 
@@ -217,6 +238,7 @@ export function overrideOccurrence(
     sourceRuleId: rule.id,
     occurrenceKey: key,
     category: rule.category,
+    ...(rule.direction === 'transfer' ? { toAccountId: rule.toAccountId, toCurrency: rule.currency, feeMinor: rule.feeMinor } : {}),
     ...existing,
     ...changes,
   }

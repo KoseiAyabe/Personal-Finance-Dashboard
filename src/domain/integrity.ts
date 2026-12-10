@@ -100,6 +100,13 @@ export function checkIntegrity(data: FinanceData): IntegrityIssue[] {
     } else if (!rule.cardId || !cards.has(rule.cardId)) {
       add(`recurringPayments[${i}]`, `存在しないカードを参照しています: ${rule.cardId ?? '-'}`)
     }
+    if (rule.direction === 'transfer' && rule.toAccountId) {
+      const destination = accounts.get(rule.toAccountId)
+      if (!destination) add(`recurringPayments[${i}]`, `存在しない振替先口座を参照しています: ${rule.toAccountId}`)
+      else if (destination.currency !== rule.currency) {
+        add(`recurringPayments[${i}]`, `「${rule.name}」の振替先は、振替元と同じ通貨 (${rule.currency}) の口座にしてください`)
+      }
+    }
   })
 
   const occurrenceKeys = new Set<string>()

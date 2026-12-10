@@ -232,6 +232,9 @@ try {
   await step(`__shot.clickLabel('給与 (手取り) を編集')`)
   await captureViewport('recurring-income')
   await closeDialog()
+  await step(`__shot.clickLabel('返済口座へ補充 を編集')`)
+  await captureViewport('recurring-transfer')
+  await closeDialog()
 
   // Planning
   await go('planning')

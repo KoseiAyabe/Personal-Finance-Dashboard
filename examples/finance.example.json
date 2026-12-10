@@ -619,6 +619,20 @@
       "active": true
     },
     {
+      "id": "demo-rule-family-topup",
+      "name": "返済口座へ補充",
+      "direction": "transfer",
+      "amountMinor": 12000,
+      "currency": "JPY",
+      "frequency": "monthly",
+      "startDate": "2024-01-26",
+      "route": "account",
+      "accountId": "demo-main",
+      "category": "返済",
+      "active": true,
+      "toAccountId": "demo-family"
+    },
+    {
       "id": "demo-rule-salary",
       "name": "給与 (手取り)",
       "direction": "income",

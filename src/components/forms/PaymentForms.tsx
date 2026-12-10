@@ -305,19 +305,37 @@ export function BillFormModal({ bill, preset, onClose }: { bill?: CardBill; pres
   )
 }
 
+type RuleDirection = RecurringPayment['direction']
+
+const RULE_DIRECTION_OPTIONS: { value: RuleDirection; label: string }[] = [
+  { value: 'expense', label: '定期支出' },
+  { value: 'income', label: '定期収入' },
+  { value: 'transfer', label: '定期振替' },
+]
+
+const RULE_NAME_PLACEHOLDERS: Record<RuleDirection, string> = {
+  expense: '例: 家賃、動画配信サービス',
+  income: '例: 給与 (手取り)',
+  transfer: '例: 返済口座へ補充',
+}
+
 export function RecurringFormModal({ rule, onClose }: { rule?: RecurringPayment; onClose: () => void }) {
   const data = useFinanceData()
   const { update } = useFinance()
   const today = useToday()
-  const accounts = data.accounts.filter((a) => !a.archived || a.id === rule?.accountId)
+  const accounts = data.accounts.filter((a) => !a.archived || a.id === rule?.accountId || a.id === rule?.toAccountId)
   const cards = data.cards.filter((c) => !c.archived || c.id === rule?.cardId)
   const [name, setName] = useState(rule?.name ?? '')
-  const [direction, setDirection] = useState<'expense' | 'income'>(rule?.direction ?? 'expense')
+  const [direction, setDirection] = useState<RuleDirection>(rule?.direction ?? 'expense')
   const [route, setRoute] = useState<PaymentRoute>(rule?.route ?? 'account')
   const [accountId, setAccountId] = useState(rule?.accountId ?? accounts[0]?.id ?? '')
+  const [toAccountId, setToAccountId] = useState(rule?.toAccountId ?? '')
   const [cardId, setCardId] = useState(rule?.cardId ?? cards[0]?.id ?? '')
   const account = data.accounts.find((a) => a.id === accountId)
   const card = data.cards.find((c) => c.id === cardId)
+  // A recurring transfer stays in one currency, so only accounts in the source's currency can receive it.
+  const destinations = accounts.filter((a) => a.id !== accountId && a.currency === account?.currency)
+  const destinationId = destinations.some((a) => a.id === toAccountId) ? toAccountId : (destinations[0]?.id ?? '')
   const [cardCurrency, setCardCurrency] = useState<CurrencyCode>(rule?.route === 'card' ? rule.currency : (card?.currency ?? data.settings.baseCurrency))
   const currency: CurrencyCode = route === 'account' ? (account?.currency ?? data.settings.baseCurrency) : cardCurrency
   const [amount, setAmount] = useState(rule ? formatMinorPlain(rule.amountMinor, rule.currency) : '')
@@ -327,14 +345,21 @@ export function RecurringFormModal({ rule, onClose }: { rule?: RecurringPayment;
   const [category, setCategory] = useState(rule?.category === 'other' ? '' : (rule?.category ?? ''))
   const [active, setActive] = useState(rule?.active ?? true)
   const [confirmedIncome, setConfirmedIncome] = useState(rule?.confirmedIncome === true)
+  const [fee, setFee] = useState(rule?.feeMinor ? formatMinorPlain(rule.feeMinor, rule.currency) : '')
   const [note, setNote] = useState(rule?.note ?? '')
   const [errors, setErrors] = useState<Errors>({})
   const categories = [...new Set(data.recurringPayments.map((r) => r.category).filter((c) => c && c !== 'other'))]
-  const effectiveRoute: PaymentRoute = direction === 'income' ? 'account' : route
+  const effectiveRoute: PaymentRoute = direction === 'expense' ? route : 'account'
+  const transfer = direction === 'transfer'
+  // Overrides keep the kind they were made with (see saveRule), so the kind is fixed once one exists.
+  const kindLocked = rule !== undefined && data.scheduledEvents.some((e) => e.sourceRuleId === rule.id)
   const startDay = Number(startDate.slice(8, 10))
 
   const submit = () => {
     const next: Errors = {}
+    if (kindLocked && direction !== rule?.direction) {
+      next.direction = '個別に変更した回があるため、種類は変更できません。変更した回を元に戻すか、新しく登録してください。'
+    }
     if (!name.trim()) next.name = '名前を入力してください'
     const parsed = parseRequiredMoney(amount, currency)
     if (parsed.error) next.amount = parsed.error
@@ -347,6 +372,15 @@ export function RecurringFormModal({ rule, onClose }: { rule?: RecurringPayment;
     }
     if (effectiveRoute === 'account' && !account) next.target = '口座を選択してください'
     if (effectiveRoute === 'card' && !card) next.target = 'カードを選択してください'
+    let feeMinor: number | undefined
+    if (transfer) {
+      if (!destinationId) next.toAccount = '同じ通貨の口座がありません。先に振替先の口座を登録してください'
+      if (fee.trim()) {
+        const parsedFee = parseRequiredMoney(fee, currency)
+        if (parsedFee.error) next.fee = parsedFee.error
+        feeMinor = parsedFee.minor ?? undefined
+      }
+    }
     setErrors(next)
     if (Object.keys(next).length > 0 || parsed.minor === null) return
     const ok = update((d) =>
@@ -362,6 +396,8 @@ export function RecurringFormModal({ rule, onClose }: { rule?: RecurringPayment;
         route: effectiveRoute,
         accountId: effectiveRoute === 'account' ? accountId : undefined,
         cardId: effectiveRoute === 'card' ? cardId : undefined,
+        toAccountId: transfer ? destinationId : undefined,
+        feeMinor: transfer ? feeMinor : undefined,
         category: category.trim() || 'other',
         active,
         confirmedIncome: direction === 'income' && confirmedIncome ? true : undefined,
@@ -379,14 +415,16 @@ export function RecurringFormModal({ rule, onClose }: { rule?: RecurringPayment;
             label="種類"
             value={direction}
             onChange={setDirection}
-            options={[
-              { value: 'expense', label: '定期支出' },
-              { value: 'income', label: '定期収入' },
-            ]}
+            options={RULE_DIRECTION_OPTIONS}
           />
+          {errors.direction ? (
+            <p className="field-error" role="alert">
+              {errors.direction}
+            </p>
+          ) : null}
         </div>
         <Field label="名前" error={errors.name} className="span-2">
-          {(props) => <TextInput {...props} value={name} onChange={(e) => setName(e.target.value)} placeholder="例: 家賃、動画配信サービス" autoFocus />}
+          {(props) => <TextInput {...props} value={name} onChange={(e) => setName(e.target.value)} placeholder={RULE_NAME_PLACEHOLDERS[direction]} autoFocus />}
         </Field>
         {direction === 'expense' ? (
           <Field label="支払い方法">
@@ -399,7 +437,7 @@ export function RecurringFormModal({ rule, onClose }: { rule?: RecurringPayment;
           </Field>
         ) : null}
         <Field
-          label={effectiveRoute === 'card' ? 'カード' : direction === 'income' ? '入金先の口座' : '引き落とし口座'}
+          label={effectiveRoute === 'card' ? 'カード' : direction === 'income' ? '入金先の口座' : transfer ? '振替元の口座' : '引き落とし口座'}
           error={errors.target}
           className={direction === 'income' ? 'span-2' : undefined}
         >
@@ -424,10 +462,29 @@ export function RecurringFormModal({ rule, onClose }: { rule?: RecurringPayment;
             )
           }
         </Field>
+        {transfer ? (
+          <Field label="振替先の口座" error={errors.toAccount} hint={`振替元と同じ通貨 (${currency}) の口座から選びます。`}>
+            {(props) => (
+              <Select {...props} value={destinationId} onChange={(e) => setToAccountId(e.target.value)}>
+                {destinations.length === 0 ? <option value="">同じ通貨の口座がありません</option> : null}
+                {destinations.map((a) => (
+                  <option key={a.id} value={a.id}>
+                    {a.name}
+                    {a.includeInAssets ? '' : ' — 資産外'}
+                  </option>
+                ))}
+              </Select>
+            )}
+          </Field>
+        ) : null}
         <Field label={`金額 (${currency})`} error={errors.amount}>
           {(props) => <MoneyInput {...props} currency={currency} value={amount} onChange={setAmount} />}
         </Field>
-        {effectiveRoute === 'card' ? (
+        {transfer ? (
+          <Field label={`手数料 (${currency}、任意)`} error={errors.fee} hint="毎回、振替元から差し引きます。">
+            {(props) => <MoneyInput {...props} currency={currency} value={fee} onChange={setFee} placeholder="0" />}
+          </Field>
+        ) : effectiveRoute === 'card' ? (
           <Field label="通貨" hint="外貨のサブスクは現在のレートで請求額を推定します。">
             {(props) => <CurrencySelect {...props} value={cardCurrency} onChange={setCardCurrency} />}
           </Field>
@@ -469,6 +526,11 @@ export function RecurringFormModal({ rule, onClose }: { rule?: RecurringPayment;
             </>
           )}
         </Field>
+        {transfer ? (
+          <p className="notice notice-info span-2">
+            自分の口座どうしの振替です。毎回、振替元から差し引き、振替先への入金として数えます。確定した入金だけを数える保守的な計算 (資金アラート・資金計画) でも数えます。
+          </p>
+        ) : null}
         {direction === 'income' ? (
           <div className="span-2">
             <Checkbox
@@ -727,6 +789,8 @@ export function EventFormModal({
   )
 }
 
+const PAID_LABELS: Record<EventDirection, string> = { expense: '支払済み', income: '入金済み', transfer: '振替済み' }
+
 /** Edit, move, skip or complete ONE occurrence of a recurring rule (stored as an override). */
 export function OccurrenceModal({ rule, originalDate, onClose }: { rule: RecurringPayment; originalDate: ISODate; onClose: () => void }) {
   const data = useFinanceData()
@@ -825,7 +889,7 @@ export function OccurrenceModal({ rule, originalDate, onClose }: { rule: Recurri
           {(props) => (
             <Select {...props} value={status} onChange={(e) => setStatus(e.target.value as EventStatus)}>
               <option value="confirmed">予定どおり</option>
-              <option value="paid">{rule.direction === 'income' ? '入金済み' : '支払済み'}</option>
+              <option value="paid">{PAID_LABELS[rule.direction]}</option>
             </Select>
           )}
         </Field>
@@ -873,7 +937,7 @@ export function MarkPaidModal({ item, onClose }: { item: PaymentItem; onClose: (
     if (ok) {
       toast({
         tone: 'success',
-        title: item.direction === 'income' ? '入金済みにしました' : '支払済みにしました',
+        title: `${PAID_LABELS[item.direction]}にしました`,
         message: `${accountName} の残高は自動では変わりません。引き落とし後に残高を記録してください。`,
       })
       onClose()
@@ -884,7 +948,7 @@ export function MarkPaidModal({ item, onClose }: { item: PaymentItem; onClose: (
     <Modal
       open
       size="sm"
-      title={item.direction === 'income' ? '入金済みにする' : '支払済みにする'}
+      title={`${PAID_LABELS[item.direction]}にする`}
       description={`${item.name} — ${f.maybeMoney(item.amountMinor, item.currency)}`}
       onClose={onClose}
       onSubmit={submit}

@@ -44,7 +44,7 @@ For the best experience use desktop **Chrome or Edge** on `localhost`. See [Stor
 
 - **Dashboard:** total cash in the base currency, last update and FX-rate dates, warnings for stale or missing data, funding alerts, payments due in the next 30 days (confirmed and estimated shown separately), cash trend chart with a table view, currency composition, and balances by account.
 - **Accounts and balances:** create, edit, archive and delete (unused) accounts, group multi-currency wallets, and exclude accounts from assets. Enter all balances at once on a given date, record a single account, view each account's history, and correct or delete past records with confirmation.
-- **Payments:** cards (closing day, payment day and month offset, funding account), monthly card bills (estimated, confirmed, paid or cancelled; the amount can be left unknown), recurring payments (weekly, monthly or yearly; from an account or charged to a card), and one-off income, expense and transfer events. A month calendar and a filterable list. You can edit or skip a single occurrence without creating a duplicate.
+- **Payments:** cards (closing day, payment day and month offset, funding account), monthly card bills (estimated, confirmed, paid or cancelled; the amount can be left unknown), recurring expenses, income and transfers (weekly, monthly or yearly; an expense is paid from an account or charged to a card, and a transfer moves money between two accounts of one currency), and one-off income, expense and transfer events. A month calendar and a filterable list. You can edit or skip a single occurrence without creating a duplicate.
 - **Funding alerts:** for each account, a cumulative projected balance from the latest balance record, the earliest shortage date, and the extra money needed. Severity is 緊急 (critical), 注意 (warning), 予定 (planned), 要確認 (needs review) or 資金確保 (funded). By default only confirmed income counts; you can switch to include planned income.
 - **Planning (P1):** a monthly cash forecast for 1–12 months.
   - **Scenarios:** confirmed income only (default), or including planned income.
@@ -71,7 +71,7 @@ All data lives in one JSON file. [`examples/finance.example.json`](examples/fina
   "balanceHistory": [],    // snapshots: asOfDate, balances[], the rates and base currency at that time, complete | partial
   "cards": [],             // no card numbers: name, currency, paymentAccountId, closingDay?, paymentDay, paymentMonthOffset
   "cardBills": [],         // one per card and billingMonth (the closing month); amountMinor may be null (unknown)
-  "recurringPayments": [], // weekly | monthly | yearly; route account | card; optional inclusive endDate; income may set confirmedIncome: true
+  "recurringPayments": [], // expense | income | transfer; weekly | monthly | yearly; route account | card; optional inclusive endDate; income may set confirmedIncome: true; a transfer sets toAccountId and an optional feeMinor
   "scheduledEvents": [],   // one-off income/expense/transfer, and per-occurrence overrides of recurring rules
   "debts": [],             // P1, optional
   "goals": []              // P1, optional
@@ -120,7 +120,7 @@ All data lives in one JSON file. [`examples/finance.example.json`](examples/fina
   - An unpaid item dated on or before the record is deducted and flagged for reconciliation.
   - An overdue unpaid item is critical.
   - Recurring items dated before the record are assumed to be included in it. On the record date itself, expenses are deducted (flagged for reconciliation) and income is ignored.
-- **Conservative mode** (the default) counts confirmed income only. By default, recurring income counts as estimated. For a fixed salary, turn on **確定した収入として扱う** (treat as confirmed income) on the recurring income; every payday then counts as confirmed. To count a single payday instead, edit that occurrence.
+- **Conservative mode** (the default) counts confirmed income only. By default, recurring income counts as estimated. For a fixed salary, turn on **確定した収入として扱う** (treat as confirmed income) on the recurring income; every payday then counts as confirmed. To count a single payday instead, edit that occurrence. A recurring transfer is money you move yourself, so every occurrence counts as confirmed and credits the destination in conservative mode too.
 - **Forecast:** each account starts from its latest balance record and uses the same flow rules as the funding alerts. Transfers between your own accounts do not change the total, apart from explicit fees. FX and rounding differences are shown separately. The total uses the current exchange rates, fixed for the whole period. Accounts without a balance or a rate are left out of the total, and the page says which ones.
 - **Debts:** only payments dated after the debt's balance date count. Each payment is split into interest and principal. Interest uses the amount entered on the event, or is estimated from the annual rate and labeled as an estimate. Principal reduces the debt and interest is an expense. The cash outflow is counted once, by the payment itself. A debt event on the same date as its linked recurring payment replaces that occurrence.
 - **Dates** use the device's local calendar. The app re-checks the date every minute and whenever the window regains focus, and recalculates when the day changes.
@@ -165,7 +165,7 @@ Financial calculations live in `src/domain` as pure functions with tests. React 
 ## Scope
 
 - **P0 (done):** local JSON open and save; account CRUD; multi-currency balances; balance snapshots; dashboard charts; cards and bills; recurring payments; payment calendar and list; per-account funding alerts.
-- **P1 (done):** the Planning page with the monthly cash-flow forecast, debt and savings-goal editing, the "include planned income" funding mode, and recurring income that can be treated as confirmed.
+- **P1 (done):** the Planning page with the monthly cash-flow forecast, debt and savings-goal editing, the "include planned income" funding mode, recurring income that can be treated as confirmed, and recurring transfers.
 - **Out of scope:** authentication, cloud sync, databases, bank integrations, scraping, payment execution, and a mandatory daily expense ledger.
 
 ## Known limitations

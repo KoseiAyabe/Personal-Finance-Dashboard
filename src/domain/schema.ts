@@ -107,7 +107,7 @@ export const cardBillSchema = z.object({
 
 export const frequencySchema = z.enum(['weekly', 'monthly', 'yearly'])
 export const routeSchema = z.enum(['account', 'card'])
-export const recurringDirectionSchema = z.enum(['expense', 'income'])
+export const recurringDirectionSchema = z.enum(['expense', 'income', 'transfer'])
 
 export const recurringPaymentSchema = z
   .object({
@@ -130,6 +130,13 @@ export const recurringPaymentSchema = z
      * date), so the conservative view includes it. Omitted = expected income only.
      */
     confirmedIncome: z.boolean().optional(),
+    /**
+     * Transfer only: the account receiving the money. It has the source account's currency, so
+     * the same amount arrives. Each occurrence counts as confirmed on both sides.
+     */
+    toAccountId: id.optional(),
+    /** Transfer only: fee charged to the source account per occurrence, in its currency. */
+    feeMinor: nonNegativeMinor.optional(),
     note,
   })
   .superRefine((rule, ctx) => {
@@ -141,6 +148,16 @@ export const recurringPaymentSchema = z
     }
     if (rule.route === 'card' && rule.direction === 'income') {
       ctx.addIssue({ code: 'custom', message: '収入はカード経由にできません', path: ['route'] })
+    }
+    if (rule.direction === 'transfer') {
+      if (rule.route !== 'account') ctx.addIssue({ code: 'custom', message: '振替はカード経由にできません', path: ['route'] })
+      if (!rule.toAccountId) ctx.addIssue({ code: 'custom', message: '振替先の口座が必要です', path: ['toAccountId'] })
+      else if (rule.toAccountId === rule.accountId) {
+        ctx.addIssue({ code: 'custom', message: '振替元と振替先が同じです', path: ['toAccountId'] })
+      }
+    } else {
+      if (rule.toAccountId) ctx.addIssue({ code: 'custom', message: '振替先は振替にだけ指定できます', path: ['toAccountId'] })
+      if (rule.feeMinor !== undefined) ctx.addIssue({ code: 'custom', message: '手数料は振替にだけ指定できます', path: ['feeMinor'] })
     }
     if (rule.endDate && rule.endDate < rule.startDate) {
       ctx.addIssue({ code: 'custom', message: '終了日は開始日以降にしてください', path: ['endDate'] })

@@ -108,6 +108,7 @@ export function eventItem(event: ScheduledEvent, rules: Map<string, RecurringPay
 
 function recurringItem(rule: RecurringPayment, date: ISODate): PaymentItem {
   const key = occurrenceKey(rule.id, date)
+  const transfer = rule.direction === 'transfer'
   return {
     key: `rule:${key}`,
     source: 'recurring',
@@ -118,9 +119,15 @@ function recurringItem(rule: RecurringPayment, date: ISODate): PaymentItem {
     currency: rule.currency,
     accountId: rule.route === 'account' ? rule.accountId : undefined,
     cardId: rule.route === 'card' ? rule.cardId : undefined,
+    // A recurring transfer moves the same amount between two accounts of one currency.
+    toAccountId: transfer ? rule.toAccountId : undefined,
+    toCurrency: transfer ? rule.currency : undefined,
+    feeMinor: transfer ? rule.feeMinor : undefined,
     status: 'scheduled',
     // A fixed recurring expense has a known amount. Recurring income is only expected unless the
-    // user marked it as confirmed income (e.g. a salary).
+    // user marked it as confirmed income (e.g. a salary). A recurring transfer moves the user's own
+    // money on a schedule they set: it is confirmed, so the destination is credited in the
+    // conservative view while the source is always debited.
     certainty: rule.direction === 'income' && rule.confirmedIncome !== true ? 'estimated' : 'confirmed',
     isCardCharge: rule.route === 'card',
     ruleId: rule.id,

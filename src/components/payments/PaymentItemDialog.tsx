@@ -73,7 +73,7 @@ export function PaymentItemDialog({ item, onClose, onOpen }: { item: PaymentItem
   if (outstanding && item.amountMinor !== null && !item.isCardCharge && item.source !== 'estimatedBill') {
     actions.push(
       <Button key="paid" variant="primary" icon={CheckCircle2} onClick={() => onOpen({ kind: 'markPaid', item })}>
-        {item.direction === 'income' ? '入金済みにする' : '支払済みにする'}
+        {item.direction === 'income' ? '入金済みにする' : item.direction === 'transfer' ? '振替済みにする' : '支払済みにする'}
       </Button>,
     )
   }
