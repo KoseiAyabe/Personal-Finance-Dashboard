@@ -8,7 +8,7 @@ A local-first, single-user dashboard for people who keep money in several bank a
 
 Everything stays on your machine in one human-readable JSON file. There is no server, database, account, telemetry or cloud sync, and the app works offline once it is installed. The UI is in Japanese.
 
-> **Status:** P0 (MVP) is complete. P1 features (monthly cash-flow planning, debt and goal editing, CSV/ICS import and export) are not implemented yet. See [Scope](#scope).
+> **Status:** P0 (MVP) is complete. From P1, the Planning page (monthly cash-flow forecast, debts and savings goals) is implemented. CSV import and CSV/ICS export are not implemented yet. See [Scope](#scope).
 
 ## Quick start
 
@@ -33,12 +33,20 @@ On the welcome screen, choose **デモデータで試す** (try demo data) to ex
 
 For the best experience use desktop **Chrome or Edge** on `localhost`. See [Storage and browser support](#storage-and-browser-support).
 
-## Features (P0)
+## Features
 
 - **Dashboard:** total cash in the base currency, last update and FX-rate dates, warnings for stale or missing data, funding alerts, payments due in the next 30 days (confirmed and estimated shown separately), cash trend chart with a table view, currency composition, and balances by account.
 - **Accounts and balances:** create, edit, archive and delete (unused) accounts, group multi-currency wallets, and exclude accounts from assets. Enter all balances at once on a given date, record a single account, view each account's history, and correct or delete past records with confirmation.
 - **Payments:** cards (closing day, payment day and month offset, funding account), monthly card bills (estimated, confirmed, paid or cancelled; the amount can be left unknown), recurring payments (weekly, monthly or yearly; from an account or charged to a card), and one-off income, expense and transfer events. A month calendar and a filterable list. You can edit or skip a single occurrence without creating a duplicate.
 - **Funding alerts:** for each account, a cumulative projected balance from the latest balance record, the earliest shortage date, and the extra money needed. Severity is 緊急 (critical), 注意 (warning), 予定 (planned), 要確認 (needs review) or 資金確保 (funded). By default only confirmed income counts; you can switch to include planned income.
+- **Planning (P1):** a monthly cash forecast for 1–12 months.
+  - **Scenarios:** confirmed income only (default), or including planned income.
+  - **Headline figures:** current cash, the end-of-period estimate, the lowest month-end balance (with the number of accounts that go short), and the emergency-fund status.
+  - **Cash chart:** recorded cash (solid line) next to both scenarios (dashed lines), with a table view.
+  - **Monthly outlook:** money in and out per month as bars and a table, with fees and FX differences shown separately, plus the debt balance and interest.
+  - **By account:** month-end balances in each account's own currency.
+  - **Debts:** add, edit and delete debts. Shows principal reduction, estimated interest and the payoff date.
+  - **Savings goals:** add, edit and delete goals. Progress counts only the balances of the accounts you link; the app never sets money aside for you.
 - **Settings:** base currency, locale, manual exchange rates with a date, alert thresholds, and file actions including a dated backup.
 
 ## Data file
@@ -103,7 +111,9 @@ All data lives in one JSON file. [`examples/finance.example.json`](examples/fina
   - An unpaid item dated on or before the record is deducted and flagged for reconciliation.
   - An overdue unpaid item is critical.
   - Recurring items dated before the record are assumed to be included in it. On the record date itself, expenses are deducted (flagged for reconciliation) and income is ignored.
-- **Conservative mode** (the default) counts confirmed income only. Recurring income such as salary counts as estimated.
+- **Conservative mode** (the default) counts confirmed income only. Recurring income such as salary counts as estimated. To count one payday, add it as a confirmed event.
+- **Forecast:** each account starts from its latest balance record and uses the same flow rules as the funding alerts. Transfers between your own accounts do not change the total, apart from explicit fees. FX and rounding differences are shown separately. The total uses the current exchange rates, fixed for the whole period. Accounts without a balance or a rate are left out of the total, and the page says which ones.
+- **Debts:** only payments dated after the debt's balance date count. Each payment is split into interest and principal. Interest uses the amount entered on the event, or is estimated from the annual rate and labeled as an estimate. Principal reduces the debt and interest is an expense. The cash outflow is counted once, by the payment itself. A debt event on the same date as its linked recurring payment replaces that occurrence.
 - **Dates** use the device's local calendar. The app re-checks the date every minute and whenever the window regains focus, and recalculates when the day changes.
 - **No background notifications:** alerts appear only inside the app while it is open.
 
@@ -123,6 +133,7 @@ Run this after changes to persistence or the main flows. Use Chrome or Edge with
 10. Make another change and try to close the tab. The browser should warn about unsaved changes.
 11. Repeat steps 7–8 in Safari or Firefox (download a copy, then open it with the file input).
 12. Narrow the window below 900 px and check that the bottom navigation and pages are usable.
+13. Open **資金計画** (planning). The month that contains the bill's due date should end at ¥5,000 (40,000 − 35,000). Add a goal linked to the account and a debt, and check that both appear and that the file is marked as having unsaved changes.
 
 ## Project structure
 
@@ -132,7 +143,7 @@ src/
   services/    JSON validation/serialization and file persistence adapters
   state/       document state (React context): open/save/dirty tracking
   components/  UI building blocks, forms, charts, payment views
-  pages/       Dashboard, Accounts, Payments, Planning (placeholder), Settings
+  pages/       Dashboard, Accounts, Payments, Planning, Settings
   i18n/ja.ts   Japanese UI strings
 tests/         Vitest tests for the domain and service layers
 examples/      synthetic example data file
@@ -144,7 +155,7 @@ Financial calculations live in `src/domain` as pure functions with tests. React 
 ## Scope
 
 - **P0 (done):** local JSON open and save; account CRUD; multi-currency balances; balance snapshots; dashboard charts; cards and bills; recurring payments; payment calendar and list; per-account funding alerts.
-- **P1 (next):** monthly cash-flow forecast with a Planning page, debt and savings-goal editing, CSV snapshot import, CSV and ICS export, and backup improvements. The "include planned income" funding mode is already available.
+- **P1 (in progress):** done: the Planning page with the monthly cash-flow forecast, debt and savings-goal editing, and the "include planned income" funding mode. Next: CSV snapshot import, CSV and ICS export, and backup improvements.
 - **Out of scope:** authentication, cloud sync, databases, bank integrations, scraping, payment execution, and a mandatory daily expense ledger.
 
 ## Known limitations
@@ -154,8 +165,8 @@ Financial calculations live in `src/domain` as pure functions with tests. React 
 - In-place saving needs the File System Access API (desktop Chrome or Edge). Other browsers can only download copies.
 - After a reload you must reopen the file.
 - The data file is not encrypted.
-- Debts and goals can be read from the file and are shown on the dashboard, but they cannot be edited in the UI yet.
-- The Planning page and the import/export panel are placeholders.
+- Day-to-day spending (groceries and so on) is in the forecast only if you add it as a recurring payment. It is not estimated from your history.
+- The import/export panel in Settings is a placeholder.
 - The UI is Japanese only. Strings are kept in `src/i18n/ja.ts`.
 
 ## License
