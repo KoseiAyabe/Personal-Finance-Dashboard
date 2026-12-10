@@ -8,7 +8,7 @@ A local-first, single-user dashboard for people who keep money in several bank a
 
 Everything stays on your machine in one human-readable JSON file. There is no server, database, account, telemetry or cloud sync, and the app works offline once it is installed. The UI is in Japanese.
 
-> **Status:** P0 (MVP) is complete. From P1, the Planning page (monthly cash-flow forecast, debts and savings goals) is implemented. CSV import and CSV/ICS export are not implemented yet. See [Scope](#scope).
+> **Status:** P0 (MVP) and P1 are complete. CSV import and CSV/ICS export from the original requirements were dropped. See [Scope](#scope).
 
 ## Quick start
 
@@ -155,7 +155,8 @@ Financial calculations live in `src/domain` as pure functions with tests. React 
 ## Scope
 
 - **P0 (done):** local JSON open and save; account CRUD; multi-currency balances; balance snapshots; dashboard charts; cards and bills; recurring payments; payment calendar and list; per-account funding alerts.
-- **P1 (in progress):** done: the Planning page with the monthly cash-flow forecast, debt and savings-goal editing, and the "include planned income" funding mode. Next: CSV snapshot import, CSV and ICS export, and backup improvements.
+- **P1 (done):** the Planning page with the monthly cash-flow forecast, debt and savings-goal editing, the "include planned income" funding mode, and recurring income that can be treated as confirmed.
+- **Dropped from P1:** CSV snapshot import, CSV export and ICS export. The app has one user who opens it at least weekly, so calendar reminders and spreadsheet exports are not needed, and the JSON file (with dated backups) already keeps the data portable. Importing spreadsheets would only help with a one-time initial load, and personal spreadsheets vary too much in layout for a generic importer to be worth building. To add past history, use **残高を一括更新** (update all balances) with a past date and that day's exchange rates.
 - **Out of scope:** authentication, cloud sync, databases, bank integrations, scraping, payment execution, and a mandatory daily expense ledger.
 
 ## Known limitations
@@ -166,7 +167,7 @@ Financial calculations live in `src/domain` as pure functions with tests. React 
 - After a reload you must reopen the file.
 - The data file is not encrypted.
 - Day-to-day spending (groceries and so on) is in the forecast only if you add it as a recurring payment. It is not estimated from your history.
-- The import/export panel in Settings is a placeholder.
+- There is no CSV import or export, and no calendar (ICS) export. Past balances are entered by hand.
 - The UI is Japanese only. Strings are kept in `src/i18n/ja.ts`.
 
 ## License

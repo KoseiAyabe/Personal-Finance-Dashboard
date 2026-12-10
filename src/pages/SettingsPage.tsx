@@ -1,6 +1,5 @@
 import { Archive, Download, FolderOpen, Save, X } from 'lucide-react'
 import { useState } from 'react'
-import { ImportExportPanel } from '../components/ImportExportPanel'
 import { Button } from '../components/ui/Button'
 import { useFeedback } from '../components/ui/feedbackContext'
 import { CurrencySelect, Field, FormGrid, MoneyInput, Select, TextInput } from '../components/ui/fields'
@@ -22,7 +21,6 @@ export function SettingsPage() {
         <FilePanel />
         <GeneralSettings />
         <RatesSettings />
-        <ImportExportPanel />
       </div>
     </>
   )
@@ -78,7 +76,7 @@ function FilePanel() {
       </div>
       <ul className="note-list">
         <li>ファイルはプレーンテキストの JSON で、暗号化されません。共有フォルダや公開リポジトリに置かないでください。</li>
-        <li>インポートや大きな変更の前には「日付付きバックアップ」を書き出すことをおすすめします。</li>
+        <li>まとめて入力・修正する前には「日付付きバックアップ」を書き出すことをおすすめします。</li>
         <li>ページを再読み込みすると、ファイルをもう一度開く必要があります (ブラウザにデータは保存されません)。</li>
       </ul>
     </Panel>

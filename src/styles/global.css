@@ -2792,19 +2792,6 @@ code {
   margin: 0 0 2px;
 }
 
-.import-preview {
-  max-height: 320px;
-  overflow: auto;
-  border: 1px solid var(--border);
-  border-radius: var(--radius-sm);
-}
-
-.mapping-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
-  gap: 12px;
-}
-
 .issue-list {
   margin: 8px 0 0;
   padding-left: 18px;
