@@ -1,0 +1,728 @@
+{
+  "schemaVersion": 1,
+  "settings": {
+    "baseCurrency": "JPY",
+    "locale": "ja-JP",
+    "alertDays": 7,
+    "criticalDays": 3,
+    "forecastMonths": 6,
+    "emergencyFundMinor": 300000,
+    "staleBalanceDays": 31
+  },
+  "exchangeRates": {
+    "asOfDate": "2026-01-13",
+    "ratesToBase": {
+      "JPY": 1,
+      "USD": 151.2,
+      "CAD": 109.5,
+      "NZD": 91.4
+    }
+  },
+  "accounts": [
+    {
+      "id": "demo-main",
+      "name": "メインバンク",
+      "type": "bank",
+      "currency": "JPY",
+      "archived": false,
+      "includeInAssets": true
+    },
+    {
+      "id": "demo-online",
+      "name": "ネット銀行",
+      "type": "bank",
+      "currency": "JPY",
+      "archived": false,
+      "includeInAssets": true
+    },
+    {
+      "id": "demo-living",
+      "name": "生活費口座",
+      "type": "bank",
+      "currency": "JPY",
+      "archived": false,
+      "includeInAssets": true
+    },
+    {
+      "id": "demo-wallet-jpy",
+      "name": "マルチ通貨ウォレット JPY",
+      "type": "wallet",
+      "currency": "JPY",
+      "archived": false,
+      "includeInAssets": true,
+      "group": "マルチ通貨ウォレット"
+    },
+    {
+      "id": "demo-wallet-usd",
+      "name": "マルチ通貨ウォレット USD",
+      "type": "wallet",
+      "currency": "USD",
+      "archived": false,
+      "includeInAssets": true,
+      "group": "マルチ通貨ウォレット"
+    },
+    {
+      "id": "demo-cad",
+      "name": "カナダの銀行",
+      "type": "bank",
+      "currency": "CAD",
+      "archived": false,
+      "includeInAssets": true
+    },
+    {
+      "id": "demo-nzd",
+      "name": "ニュージーランドの銀行",
+      "type": "bank",
+      "currency": "NZD",
+      "archived": false,
+      "includeInAssets": true
+    },
+    {
+      "id": "demo-cash",
+      "name": "手元現金",
+      "type": "cash",
+      "currency": "JPY",
+      "archived": false,
+      "includeInAssets": true
+    },
+    {
+      "id": "demo-family",
+      "name": "家族名義の返済口座",
+      "type": "bank",
+      "currency": "JPY",
+      "archived": false,
+      "includeInAssets": false,
+      "note": "返済の引き落とし専用。自分の保有資産には含めない"
+    }
+  ],
+  "balanceHistory": [
+    {
+      "id": "demo-snapshot-1",
+      "asOfDate": "2025-08-01",
+      "recordedAt": "2025-08-01T12:00:00.000Z",
+      "baseCurrency": "JPY",
+      "ratesToBase": {
+        "JPY": 1,
+        "USD": 148.2,
+        "CAD": 106.4,
+        "NZD": 88.1
+      },
+      "balances": [
+        {
+          "accountId": "demo-main",
+          "amountMinor": 212000
+        },
+        {
+          "accountId": "demo-online",
+          "amountMinor": 148000
+        },
+        {
+          "accountId": "demo-living",
+          "amountMinor": 92000
+        },
+        {
+          "accountId": "demo-wallet-jpy",
+          "amountMinor": 64000
+        },
+        {
+          "accountId": "demo-wallet-usd",
+          "amountMinor": 30000
+        },
+        {
+          "accountId": "demo-cad",
+          "amountMinor": 182000
+        },
+        {
+          "accountId": "demo-nzd",
+          "amountMinor": 246000
+        },
+        {
+          "accountId": "demo-cash",
+          "amountMinor": 21000
+        },
+        {
+          "accountId": "demo-family",
+          "amountMinor": 41000
+        }
+      ],
+      "kind": "complete"
+    },
+    {
+      "id": "demo-snapshot-2",
+      "asOfDate": "2025-09-01",
+      "recordedAt": "2025-09-01T12:00:00.000Z",
+      "baseCurrency": "JPY",
+      "ratesToBase": {
+        "JPY": 1,
+        "USD": 150.6,
+        "CAD": 108.1,
+        "NZD": 90.3
+      },
+      "balances": [
+        {
+          "accountId": "demo-main",
+          "amountMinor": 186000
+        },
+        {
+          "accountId": "demo-online",
+          "amountMinor": 157000
+        },
+        {
+          "accountId": "demo-living",
+          "amountMinor": 108000
+        },
+        {
+          "accountId": "demo-wallet-jpy",
+          "amountMinor": 86000
+        },
+        {
+          "accountId": "demo-wallet-usd",
+          "amountMinor": 32500
+        },
+        {
+          "accountId": "demo-cad",
+          "amountMinor": 171500
+        },
+        {
+          "accountId": "demo-nzd",
+          "amountMinor": 221000
+        },
+        {
+          "accountId": "demo-cash",
+          "amountMinor": 18500
+        },
+        {
+          "accountId": "demo-family",
+          "amountMinor": 37000
+        }
+      ],
+      "kind": "complete"
+    },
+    {
+      "id": "demo-snapshot-3",
+      "asOfDate": "2025-10-01",
+      "recordedAt": "2025-10-01T12:00:00.000Z",
+      "baseCurrency": "JPY",
+      "ratesToBase": {
+        "JPY": 1,
+        "USD": 152.3,
+        "CAD": 109.2,
+        "NZD": 91.2
+      },
+      "balances": [
+        {
+          "accountId": "demo-main",
+          "amountMinor": 158000
+        },
+        {
+          "accountId": "demo-online",
+          "amountMinor": 166000
+        },
+        {
+          "accountId": "demo-living",
+          "amountMinor": 126000
+        },
+        {
+          "accountId": "demo-wallet-jpy",
+          "amountMinor": 118000
+        },
+        {
+          "accountId": "demo-wallet-usd",
+          "amountMinor": 35000
+        },
+        {
+          "accountId": "demo-cad",
+          "amountMinor": 163000
+        },
+        {
+          "accountId": "demo-nzd",
+          "amountMinor": 204500
+        },
+        {
+          "accountId": "demo-cash",
+          "amountMinor": 24000
+        },
+        {
+          "accountId": "demo-family",
+          "amountMinor": 33000
+        }
+      ],
+      "kind": "complete"
+    },
+    {
+      "id": "demo-snapshot-4",
+      "asOfDate": "2025-11-01",
+      "recordedAt": "2025-11-01T12:00:00.000Z",
+      "baseCurrency": "JPY",
+      "ratesToBase": {
+        "JPY": 1,
+        "USD": 149.4,
+        "CAD": 107.3,
+        "NZD": 89.4
+      },
+      "balances": [
+        {
+          "accountId": "demo-main",
+          "amountMinor": 121000
+        },
+        {
+          "accountId": "demo-online",
+          "amountMinor": 171000
+        },
+        {
+          "accountId": "demo-living",
+          "amountMinor": 139000
+        },
+        {
+          "accountId": "demo-wallet-jpy",
+          "amountMinor": 151000
+        },
+        {
+          "accountId": "demo-wallet-usd",
+          "amountMinor": 39800
+        },
+        {
+          "accountId": "demo-cad",
+          "amountMinor": 149900
+        },
+        {
+          "accountId": "demo-nzd",
+          "amountMinor": 186000
+        },
+        {
+          "accountId": "demo-cash",
+          "amountMinor": 15500
+        },
+        {
+          "accountId": "demo-family",
+          "amountMinor": 29000
+        }
+      ],
+      "kind": "complete"
+    },
+    {
+      "id": "demo-snapshot-5",
+      "asOfDate": "2025-12-01",
+      "recordedAt": "2025-12-01T12:00:00.000Z",
+      "baseCurrency": "JPY",
+      "ratesToBase": {
+        "JPY": 1,
+        "USD": 151.1,
+        "CAD": 108.6,
+        "NZD": 90.2
+      },
+      "balances": [
+        {
+          "accountId": "demo-main",
+          "amountMinor": 94000
+        },
+        {
+          "accountId": "demo-online",
+          "amountMinor": 176000
+        },
+        {
+          "accountId": "demo-living",
+          "amountMinor": 151000
+        },
+        {
+          "accountId": "demo-wallet-jpy",
+          "amountMinor": 183000
+        },
+        {
+          "accountId": "demo-wallet-usd",
+          "amountMinor": 42100
+        },
+        {
+          "accountId": "demo-cad",
+          "amountMinor": 141200
+        },
+        {
+          "accountId": "demo-nzd",
+          "amountMinor": 169900
+        },
+        {
+          "accountId": "demo-cash",
+          "amountMinor": 22000
+        },
+        {
+          "accountId": "demo-family",
+          "amountMinor": 53000
+        }
+      ],
+      "kind": "complete"
+    },
+    {
+      "id": "demo-snapshot-6",
+      "asOfDate": "2026-01-11",
+      "recordedAt": "2026-01-11T12:00:00.000Z",
+      "baseCurrency": "JPY",
+      "ratesToBase": {
+        "JPY": 1,
+        "USD": 150.4,
+        "CAD": 109.8,
+        "NZD": 91.6
+      },
+      "balances": [
+        {
+          "accountId": "demo-main",
+          "amountMinor": 48000
+        },
+        {
+          "accountId": "demo-online",
+          "amountMinor": 181000
+        },
+        {
+          "accountId": "demo-living",
+          "amountMinor": 163000
+        },
+        {
+          "accountId": "demo-wallet-jpy",
+          "amountMinor": 212000
+        },
+        {
+          "accountId": "demo-wallet-usd",
+          "amountMinor": 45250
+        },
+        {
+          "accountId": "demo-cad",
+          "amountMinor": 125050
+        },
+        {
+          "accountId": "demo-nzd",
+          "amountMinor": 152000
+        },
+        {
+          "accountId": "demo-cash",
+          "amountMinor": 16000
+        },
+        {
+          "accountId": "demo-family",
+          "amountMinor": 41000
+        }
+      ],
+      "kind": "complete"
+    },
+    {
+      "id": "demo-snapshot-partial",
+      "asOfDate": "2026-01-14",
+      "recordedAt": "2026-01-14T12:00:00.000Z",
+      "baseCurrency": "JPY",
+      "ratesToBase": {
+        "JPY": 1,
+        "USD": 151.2
+      },
+      "balances": [
+        {
+          "accountId": "demo-wallet-usd",
+          "amountMinor": 46890,
+          "note": "利息の入金を反映"
+        }
+      ],
+      "kind": "partial"
+    }
+  ],
+  "cards": [
+    {
+      "id": "demo-card-main",
+      "name": "メインカード",
+      "currency": "JPY",
+      "paymentAccountId": "demo-main",
+      "paymentDay": 10,
+      "closingDay": 15,
+      "paymentMonthOffset": 1,
+      "archived": false
+    },
+    {
+      "id": "demo-card-sub",
+      "name": "サブカード",
+      "currency": "JPY",
+      "paymentAccountId": "demo-online",
+      "paymentDay": 27,
+      "closingDay": 31,
+      "paymentMonthOffset": 1,
+      "archived": false
+    },
+    {
+      "id": "demo-card-travel",
+      "name": "トラベルカード",
+      "currency": "JPY",
+      "paymentAccountId": "demo-wallet-jpy",
+      "paymentDay": 26,
+      "paymentMonthOffset": 1,
+      "archived": false,
+      "note": "締め日を設定していないため、請求額は明細確定後に入力"
+    }
+  ],
+  "cardBills": [
+    {
+      "id": "demo-bill-main-prev",
+      "cardId": "demo-card-main",
+      "billingMonth": "2025-11",
+      "dueDate": "2025-12-10",
+      "amountMinor": 61200,
+      "currency": "JPY",
+      "paymentAccountId": "demo-main",
+      "status": "paid",
+      "paidDate": "2025-12-10"
+    },
+    {
+      "id": "demo-bill-main",
+      "cardId": "demo-card-main",
+      "billingMonth": "2025-12",
+      "dueDate": "2026-01-19",
+      "amountMinor": 58400,
+      "currency": "JPY",
+      "paymentAccountId": "demo-main",
+      "status": "confirmed",
+      "note": "確定額 (明細確認済み)"
+    },
+    {
+      "id": "demo-bill-sub-prev",
+      "cardId": "demo-card-sub",
+      "billingMonth": "2025-11",
+      "dueDate": "2025-12-27",
+      "amountMinor": 23800,
+      "currency": "JPY",
+      "paymentAccountId": "demo-online",
+      "status": "paid",
+      "paidDate": "2025-12-27"
+    },
+    {
+      "id": "demo-bill-sub",
+      "cardId": "demo-card-sub",
+      "billingMonth": "2025-12",
+      "dueDate": "2026-01-27",
+      "amountMinor": null,
+      "currency": "JPY",
+      "paymentAccountId": "demo-online",
+      "status": "estimated",
+      "note": "明細の確定待ち"
+    }
+  ],
+  "recurringPayments": [
+    {
+      "id": "demo-rule-rent",
+      "name": "家賃",
+      "direction": "expense",
+      "amountMinor": 85000,
+      "currency": "JPY",
+      "frequency": "monthly",
+      "startDate": "2025-01-27",
+      "route": "account",
+      "accountId": "demo-living",
+      "category": "住居",
+      "active": true
+    },
+    {
+      "id": "demo-rule-utilities",
+      "name": "光熱費",
+      "direction": "expense",
+      "amountMinor": 9500,
+      "currency": "JPY",
+      "frequency": "monthly",
+      "startDate": "2025-01-06",
+      "route": "account",
+      "accountId": "demo-living",
+      "category": "光熱費",
+      "active": true
+    },
+    {
+      "id": "demo-rule-phone",
+      "name": "スマホ料金",
+      "direction": "expense",
+      "amountMinor": 4500,
+      "currency": "JPY",
+      "frequency": "monthly",
+      "startDate": "2025-01-20",
+      "route": "card",
+      "cardId": "demo-card-main",
+      "category": "通信",
+      "active": true
+    },
+    {
+      "id": "demo-rule-ai",
+      "name": "AIアシスタント",
+      "direction": "expense",
+      "amountMinor": 2000,
+      "currency": "USD",
+      "frequency": "monthly",
+      "startDate": "2025-05-05",
+      "route": "card",
+      "cardId": "demo-card-main",
+      "category": "サブスク",
+      "active": true
+    },
+    {
+      "id": "demo-rule-video",
+      "name": "動画配信サービス",
+      "direction": "expense",
+      "amountMinor": 1490,
+      "currency": "JPY",
+      "frequency": "monthly",
+      "startDate": "2025-03-08",
+      "route": "card",
+      "cardId": "demo-card-sub",
+      "category": "サブスク",
+      "active": true
+    },
+    {
+      "id": "demo-rule-storage",
+      "name": "クラウドストレージ (年額)",
+      "direction": "expense",
+      "amountMinor": 13000,
+      "currency": "JPY",
+      "frequency": "yearly",
+      "startDate": "2025-02-14",
+      "route": "card",
+      "cardId": "demo-card-sub",
+      "category": "サブスク",
+      "active": true
+    },
+    {
+      "id": "demo-rule-laptop",
+      "name": "ノートPC 分割払い",
+      "direction": "expense",
+      "amountMinor": 9800,
+      "currency": "JPY",
+      "frequency": "monthly",
+      "startDate": "2025-10-01",
+      "endDate": "2027-09-01",
+      "route": "card",
+      "cardId": "demo-card-sub",
+      "category": "分割払い",
+      "active": true
+    },
+    {
+      "id": "demo-rule-music",
+      "name": "音楽配信サービス",
+      "direction": "expense",
+      "amountMinor": 980,
+      "currency": "JPY",
+      "frequency": "monthly",
+      "startDate": "2025-07-12",
+      "route": "card",
+      "cardId": "demo-card-travel",
+      "category": "サブスク",
+      "active": true
+    },
+    {
+      "id": "demo-rule-scholarship",
+      "name": "奨学金の返済",
+      "direction": "expense",
+      "amountMinor": 12000,
+      "currency": "JPY",
+      "frequency": "monthly",
+      "startDate": "2024-01-27",
+      "route": "account",
+      "accountId": "demo-family",
+      "category": "返済",
+      "active": true
+    },
+    {
+      "id": "demo-rule-salary",
+      "name": "給与 (手取り)",
+      "direction": "income",
+      "amountMinor": 245000,
+      "currency": "JPY",
+      "frequency": "monthly",
+      "startDate": "2025-01-25",
+      "route": "account",
+      "accountId": "demo-main",
+      "category": "収入",
+      "active": true
+    }
+  ],
+  "scheduledEvents": [
+    {
+      "id": "demo-event-transfer",
+      "name": "メインバンクへ資金移動",
+      "direction": "transfer",
+      "dueDate": "2026-01-17",
+      "amountMinor": 30000,
+      "currency": "JPY",
+      "accountId": "demo-wallet-jpy",
+      "status": "planned",
+      "toAccountId": "demo-main",
+      "category": "振替"
+    },
+    {
+      "id": "demo-event-insurance",
+      "name": "自動車保険 (年払い)",
+      "direction": "expense",
+      "dueDate": "2026-02-04",
+      "amountMinor": 38000,
+      "currency": "JPY",
+      "accountId": "demo-online",
+      "status": "planned",
+      "category": "保険"
+    },
+    {
+      "id": "demo-event-side-income",
+      "name": "Web制作の報酬",
+      "direction": "income",
+      "dueDate": "2026-02-24",
+      "amountMinor": 80000,
+      "currency": "JPY",
+      "accountId": "demo-online",
+      "status": "planned",
+      "category": "副業"
+    },
+    {
+      "id": "demo-event-video-skip",
+      "name": "動画配信サービス",
+      "direction": "expense",
+      "dueDate": "2026-02-08",
+      "amountMinor": 1490,
+      "currency": "JPY",
+      "accountId": "demo-online",
+      "status": "cancelled",
+      "sourceRuleId": "demo-rule-video",
+      "occurrenceKey": "demo-rule-video:2026-02-08",
+      "note": "1か月休止"
+    }
+  ],
+  "debts": [
+    {
+      "id": "demo-debt-scholarship",
+      "name": "奨学金",
+      "currency": "JPY",
+      "outstandingPrincipalMinor": 1150000,
+      "asOfDate": "2026-01-01",
+      "annualInterestRate": 0.3,
+      "minimumPaymentMinor": 12000,
+      "linkedPaymentRuleId": "demo-rule-scholarship"
+    },
+    {
+      "id": "demo-debt-laptop",
+      "name": "ノートPC 分割払い残高",
+      "currency": "JPY",
+      "outstandingPrincipalMinor": 205800,
+      "asOfDate": "2026-01-01",
+      "linkedPaymentRuleId": "demo-rule-laptop",
+      "targetPayoffDate": "2027-09-01"
+    }
+  ],
+  "goals": [
+    {
+      "id": "demo-goal-emergency",
+      "name": "生活防衛資金 (3か月分)",
+      "targetMinor": 600000,
+      "currency": "JPY",
+      "linkedAccountIds": [
+        "demo-online",
+        "demo-living"
+      ]
+    },
+    {
+      "id": "demo-goal-travel",
+      "name": "旅行資金",
+      "targetMinor": 250000,
+      "currency": "JPY",
+      "targetDate": "2026-09-01",
+      "linkedAccountIds": [
+        "demo-wallet-jpy",
+        "demo-wallet-usd"
+      ]
+    }
+  ]
+}
