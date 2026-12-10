@@ -71,3 +71,14 @@ export function CardChargeTag() {
 export function Tag({ children, tone = 'neutral' }: { children: ReactNode; tone?: 'neutral' | 'info' | 'warn' | 'danger' | 'good' }) {
   return <span className={`tag tag-tone-${tone}`}>{children}</span>
 }
+
+/** A status with a custom label, styled and iconified like the severity of the same tone. */
+export function ToneBadge({ tone, label, size = 'md' }: { tone: Severity | 'neutral'; label: string; size?: 'sm' | 'md' }) {
+  const Icon = tone === 'neutral' ? CircleDashed : SEVERITY_ICONS[tone]
+  return (
+    <span className={`status status-${tone} status-${size}`}>
+      <Icon size={size === 'sm' ? 13 : 15} aria-hidden />
+      {label}
+    </span>
+  )
+}

@@ -19,7 +19,7 @@ export function App() {
       {route === 'dashboard' ? <DashboardPage navigate={navigate} /> : null}
       {route === 'accounts' ? <AccountsPage /> : null}
       {route === 'payments' ? <PaymentsPage /> : null}
-      {route === 'planning' ? <PlanningPage /> : null}
+      {route === 'planning' ? <PlanningPage navigate={navigate} /> : null}
       {route === 'settings' ? <SettingsPage /> : null}
     </AppShell>
   )

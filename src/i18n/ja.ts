@@ -4,6 +4,7 @@
  */
 import type { CurrencyCode } from '../domain/currency'
 import type { FlowFlag, ReviewReason, Severity } from '../domain/funding'
+import type { EmergencyFundStatus, GoalStatus } from '../domain/goals'
 import type { Certainty, ItemDirection, ItemStatus } from '../domain/items'
 import type { MoneyParseError } from '../domain/money'
 import type { AccountType, Frequency } from '../domain/schema'
@@ -121,3 +122,21 @@ export const LOCALE_OPTIONS = [
   { value: 'en-CA', label: 'English (en-CA)' },
   { value: 'en-NZ', label: 'English (en-NZ)' },
 ] as const
+
+export const GOAL_STATUS: Record<GoalStatus, { label: string; tone: Severity | 'neutral' }> = {
+  achieved: { label: '達成', tone: 'funded' },
+  onTrack: { label: '順調', tone: 'funded' },
+  behind: { label: '不足の見込み', tone: 'warning' },
+  noDeadline: { label: '期日なし', tone: 'neutral' },
+  noProjection: { label: '予測期間外', tone: 'neutral' },
+  unlinked: { label: '口座が未設定', tone: 'review' },
+  incomplete: { label: 'データ不足', tone: 'review' },
+}
+
+export const EMERGENCY_STATUS: Record<EmergencyFundStatus, { label: string; tone: Severity }> = {
+  notSet: { label: '未設定', tone: 'review' },
+  unknown: { label: '算出できません', tone: 'review' },
+  ok: { label: '目安以上', tone: 'funded' },
+  projectedBelow: { label: '下回る見込み', tone: 'warning' },
+  below: { label: '目安を下回っています', tone: 'critical' },
+}
